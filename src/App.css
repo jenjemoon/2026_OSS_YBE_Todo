@@ -4,16 +4,20 @@ main {
     grid-template-areas: "todo-add" "list";
     grid-area: main;
     gap: 30px;
+    padding: 10px;
 }
+
 form {
     grid-area: todo-add;
     display: flex;
     justify-content: center;
     align-items: center;
 }
+
 #todo-list {
     grid-area: list;
 }
+
 input {
     height: 40px;
     width: 300px;
@@ -23,31 +27,35 @@ input {
     color: rgb(0, 110, 110);
     padding: 10px;
 }
+
 #todo-container {
-    background-color: #141414;
+    background-color: #1d1c1c;
     padding: 30px;
     border-radius: 30px;
     border-style: solid;
-    border-color: aqua;
+    border-color: #f4f4f4;
     color: whitesmoke;
     gap: 10px;
 }
+
 #submit_button {
     background-color: rgb(20, 20, 20);
     height: 50px;
     width: 80px;
     border-radius: 20px;
     transition: 0.3s ease;
-    border-color: aqua;
-    color: aqua;
+    border-color: #f4f4f4;
+    color: #f4f4f4;
     font-family: sans-serif;
     font-size: large;
 }
+
 #submit_button:hover {
     color: rgb(20, 20, 20);
-    background-color: aqua;
+    background-color: #f4f4f4;
     box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
 }
+
 #todo-input-group {
     display: flex;
     justify-content: center;
@@ -61,17 +69,19 @@ input {
     justify-content: space-between;
     align-items: center;
     border-style: solid;
-    border-color: aqua;
+    border-color: #f4f4f4;
     border-radius: 20px;
     padding: 15px;
     width: 500px;
 }
+
 .buttons {
     display: flex;
     grid-area: button;
     gap: 8px;
     justify-content: flex-end;
 }
+
 .todo-p {
     grid-area: text;
     display: block;
@@ -82,19 +92,21 @@ input {
     word-break: break-word;
     overflow-wrap: anywhere;
 }
+
 .buttons button {
     width: 70px;
     height: 40px;
     border-radius: 10px;
-    border: 1px solid aqua;
+    border: 1px solid #f4f4f4;
     background-color: transparent;
-    color: aqua;
+    color: #f4f4f4;
     font-weight: bold;
     cursor: pointer;
     transition: 0.3s ease;
 }
+
 .buttons button:hover {
-    background-color: aqua;
+    background-color: #f4f4f4;
     color: rgb(20, 20, 20);
     box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
 }
