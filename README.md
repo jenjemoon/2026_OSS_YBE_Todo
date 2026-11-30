@@ -1,5 +1,57 @@
 <div align="center">
+# Y:BE - AI To-Do Project
 
+## 1. 프로젝트 소개
+## 2. 팀원 및 역할 분담
+## 3. 기존 오픈소스 프로젝트
+- 원본 GitHub URL
+- 기존 기능
+- 사용 기술
+- 라이선스
+
+## 4. 프로젝트 개선 목적
+## 5. 추가 기능 및 개발 계획
+## 6. Gemini API 연동
+### Gemini API 연동 및 테스트
+
+**구현 목적**
+
+사용자가 입력한 할 일을 AI가 분석하여 예상 소요 시간과 그 이유를 제공하는 기능을 구현한다.
+
+**구현 내용**
+
+- Gemini 3.1 Flash-Lite 모델 적용
+- Vercel Serverless Function(`api/estimate.js`) 구현
+- 환경변수를 활용한 API Key 보안 관리
+- POST 방식의 REST API 요청 및 JSON 응답 처리
+- API 요청 실패에 대한 오류 처리
+
+**테스트 결과**
+
+- Endpoint: `/api/estimate`
+- HTTP Method: POST
+- 입력 데이터: Study React Hooks
+- Status Code: 200 OK
+- 결과: AI 기반 예상 소요 시간 및 분석 결과 정상 반환
+
+**문제 해결 과정**
+
+초기 API 연동 과정에서 Windows 권한 문제, 포트 충돌, API 인증 오류 및 모델 이슈가 발생했었다.
+개발 환경을 재설정하고 모델별 직접 호출 테스트를 수행하여 정상 작동하는 모델을 확인하였다. 
+이후 Serverless Function을 통한 API 요청 및 응답 테스트에 성공하였다.
+
+**향후 개발 계획**
+
+React UI와 API를 연결하고, 예상 소요 시간 데이터를 구조화하여 할 일 관리 및 일정 계획 기능에 활용할 예정이다.
+### 6.1 구현 목적
+### 6.2 구현 내용
+### 6.3 API 호출 테스트 결과
+### 6.4 문제 해결 과정
+
+## 7. 설치 및 실행 방법
+## 8. Deployment
+## 9. 개발 진행 상황
+## 10. Credits & License
 # React To-Do Project
 
 **A dark, neon-accented to-do list built with React and Vite — component-based, `localStorage`-backed, zero backend.**
