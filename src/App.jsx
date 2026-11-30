@@ -3,7 +3,8 @@ import './App.css';
 import Todo from './Todo';
 import Header from '../component/Header/Header'
 import Footer from '../component/Footer/Footer'
-
+// 경빈테스트 어라ㅓ라어 main으로는 보내지 말고 다른 브랜치로 보내기 
+ // - > api gemini - 기능 하나 끝날때마다 커밋 push. 
 function App() {
   const [todos, setTodos] = useState(() => {
     const savedTodos = localStorage.getItem("todos");
