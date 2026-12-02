@@ -4,6 +4,7 @@ import Todo from './Todo';
 import TodoForm from './TodoForm';
 import Header from '../component/Header/Header'
 import Footer from '../component/Footer/Footer'
+import TimeInputModal from './TimeInputModal';
 
 
 function App() {
@@ -22,6 +23,9 @@ function App() {
     const savedCategories = localStorage.getItem("categories");
     return savedCategories ? JSON.parse(savedCategories) : ['취미', '과제', '공부', '일반'];
   });
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedTodoId, setSelectedTodoId] = useState(null);
 
   useEffect(() => {
     localStorage.setItem("todos", JSON.stringify(todos));
@@ -51,13 +55,37 @@ function App() {
   };
 
   const toggleTodo = (index) => {
+    if (todos[index].completed) {
+      const newList = todos.map((todo, id) => {
+        if (id === index) {
+          return { ...todo, completed: false, actualTime: null };
+        }
+        return todo;
+      });
+      setTodos(newList);
+      return;
+    }
+
+    setSelectedTodoId(index);
+    setIsModalOpen(true);
+  };
+
+  const completeTodo = (actualTime) => {
     const newList = todos.map((todo, id) => {
-      if (id === index) {
-        return { ...todo, completed: !todo.completed };
+      if (id === selectedTodoId) {
+        return { ...todo, completed: true, actualTime: actualTime };
       }
       return todo;
     });
+
     setTodos(newList);
+    setIsModalOpen(false);
+    setSelectedTodoId(null);
+  };
+
+  const closeTimeModal = () => {
+    setIsModalOpen(false);
+    setSelectedTodoId(null);
   };
 
   //22400330 백예원 - edit 
@@ -98,6 +126,11 @@ function App() {
             onDelete={deleteTodo} onToggle={toggleTodo} onEdit={editTodo} />
           })}
         </ul>
+        <TimeInputModal
+          isOpen={isModalOpen}
+          onClose={closeTimeModal}
+          onComplete={completeTodo}
+        />
       </main>
       <Footer />
     </div>
