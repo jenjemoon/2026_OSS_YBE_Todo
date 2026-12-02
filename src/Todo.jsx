@@ -1,23 +1,38 @@
 import React from 'react';
 import './App.css';
 
-function Todo({ id, todo, onToggle, onDelete }) {
+function Todo({ id, todo, onToggle, onDelete, onEdit }) {
+
   return (
     <li id='todo-item'>
-      <p 
-        style={{ 
-          textDecoration: todo.completed ? 'line-through' : 'none', 
+      <p
+        style={{
+          textDecoration: todo.completed ? 'line-through' : 'none',
           opacity: todo.completed ? '0.5' : '1'
-        }} 
+        }}
         className='todo-p'
       >
         {todo.text}
       </p>
       <div className='buttons'>
-        <button type='button' onClick={() => onToggle(id)}> 
-          {todo.completed ? 'Undo' : 'Complete'} 
+        <button type='button' onClick={() => onToggle(id)}>
+          {todo.completed ? 'Undo' : 'Complete'}
         </button>
         <button type='button' onClick={() => onDelete(id)}>Delete</button>
+
+        {/* //22400330 백예원 */}
+        <button
+          type="button"
+          onClick={() => {
+            const newText = prompt( todo.text);
+
+            if (newText !== null && newText.trim() !== '') {
+              onEdit(id, newText.trim());
+            }
+          }}
+        >
+          Edit
+        </button>
       </div>
     </li>
   );

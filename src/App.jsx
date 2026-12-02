@@ -3,14 +3,14 @@ import './App.css';
 import Todo from './Todo';
 import Header from '../component/Header/Header'
 import Footer from '../component/Footer/Footer'
-// 경빈테스트 어라ㅓ라어 main으로는 보내지 말고 다른 브랜치로 보내기 
- // - > api gemini - 기능 하나 끝날때마다 커밋 push. 
+
+
 function App() {
   const [todos, setTodos] = useState(() => {
     const savedTodos = localStorage.getItem("todos");
     return savedTodos ? JSON.parse(savedTodos) : [];
   });
-// 20261201 경빈 validation
+  // 20261201 경빈 validation
   const [inputText, setInputText] = useState('');
   const [error, setError] = useState('');
 
@@ -19,23 +19,23 @@ function App() {
   }, [todos]);
 
   const addTodo = (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  const trimmedText = inputText.trim();
+    const trimmedText = inputText.trim();
 
-  if (trimmedText === '') {
-    setError('할 일을 입력해 주세요.');
-    return;
-  }
+    if (trimmedText === '') {
+      setError('할 일을 입력해 주세요.');
+      return;
+    }
 
-  setTodos([
-    ...todos,
-    { text: trimmedText, completed: false }
-  ]);
+    setTodos([
+      ...todos,
+      { text: trimmedText, completed: false }
+    ]);
 
-  setInputText('');
-  setError('');
-};
+    setInputText('');
+    setError('');
+  };
 
   const deleteTodo = (index) => {
     const newList = todos.filter((_, id) => index !== id);
@@ -52,24 +52,43 @@ function App() {
     setTodos(newList);
   };
 
+  //22400330 백예원 - edit 
+  const editTodo = (index, newText) => {
+    const inputText = newText.trim();
+
+    if (inputText === '') {
+      return;
+    }
+
+    const newList = todos.map((todo, id) => {
+      if (id === index) {
+        return { ...todo, text: inputText };
+      }
+      return todo;
+    });
+    setTodos(newList);
+  };
+
+
+
   return (
     <div id='main-container'>
-      <Header/>
+      <Header />
       <main>
         <form onSubmit={addTodo}>
           <div id='todo-container'>
             <h2 id='todo-list-header'>오늘의 할 일</h2>
             <div id='todo-input-group'>
-              <input 
-                type="text" 
-                value={inputText} 
+              <input
+                type="text"
+                value={inputText}
                 //20261201 경빈 validation 
                 // 사용자가 다시 정상적인 값 입력하면 오류 메시지도 사라지도록 수정
                 // onChange={(e) => setInputText(e.target.value)}
                 onChange={(e) => {
                   setInputText(e.target.value);
 
-                  if(e.target.value.trim() !== ''){
+                  if (e.target.value.trim() !== '') {
                     setError('');
                   }
                 }}
@@ -85,11 +104,13 @@ function App() {
         </form>
         <ul id='todo-list'>
           {todos?.map((todo, id) => {
-            return <Todo key={id} id={id} todo={todo} onDelete={deleteTodo} onToggle={toggleTodo} />
+            return <Todo 
+            key={id} id={id} todo={todo} 
+            onDelete={deleteTodo} onToggle={toggleTodo} onEdit={editTodo} />
           })}
         </ul>
       </main>
-      <Footer/>
+      <Footer />
     </div>
   );
 }
