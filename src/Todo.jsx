@@ -14,6 +14,10 @@ function Todo({ id, todo, onToggle, onDelete, onEdit }) {
       >
         {todo.text}
       </p>
+
+      {/* estimated시간 표시  */}
+      <p>{todo.category}</p>
+      <p>예상 소요 시간: {todo.estimatedTime}분</p>
       <div className='buttons'>
         <button type='button' onClick={() => onToggle(id)}>
           {todo.completed ? 'Undo' : 'Complete'}
