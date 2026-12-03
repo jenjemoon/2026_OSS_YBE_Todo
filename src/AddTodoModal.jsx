@@ -1,0 +1,129 @@
+import { useEffect, useRef, useState } from 'react';
+import './AddTodoModal.css';
+
+const categories = [
+  { name: '과제', color: '#4055ff' },
+  { name: '공부', color: '#8539f5' },
+  { name: '운동', color: '#12a34a' },
+  { name: '기타', color: '#898b92' },
+];
+
+function AddTodoModal({ isOpen, onClose, onAdd }) {
+  const dialogRef = useRef(null);
+  const titleRef = useRef(null);
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState('기타');
+  const [minutes, setMinutes] = useState('30');
+  const [titleTouched, setTitleTouched] = useState(false);
+
+  const cleanTitle = title.trim();
+  const titleValid = cleanTitle.length >= 1 && cleanTitle.length <= 50;
+  const time = Number(minutes);
+  const timeValid = minutes.trim() !== '' && Number.isInteger(time) && time >= 1 && time <= 100;
+  const canSubmit = titleValid && timeValid;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isOpen) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+    const opener = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    if (!dialog.open) dialog.showModal();
+    titleRef.current?.focus();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      opener?.focus();
+    };
+  }, [isOpen]);
+
+  const close = () => {
+    setTitle('');
+    setCategory('기타');
+    setMinutes('30');
+    setTitleTouched(false);
+    onClose();
+  };
+
+  const stepTime = (amount) => {
+    const base = Number.isFinite(time) ? Math.round(time) : 1;
+    setMinutes(String(Math.min(100, Math.max(1, base + amount))));
+  };
+
+  const submit = (event) => {
+    event.preventDefault();
+    setTitleTouched(true);
+    if (!canSubmit) return;
+    onAdd({ text: cleanTitle, category, estimatedTime: time });
+    close();
+  };
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="add-todo-modal"
+      aria-labelledby="add-todo-title"
+      onCancel={(event) => { event.preventDefault(); close(); }}
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) close();
+      }}
+    >
+      <header className="add-todo-modal__header">
+        <h2 id="add-todo-title">새 할 일</h2>
+        <button type="button" className="add-todo-modal__close" aria-label="새 할 일 창 닫기" onClick={close}>×</button>
+      </header>
+
+      <form className="add-todo-modal__form" onSubmit={submit} noValidate>
+        <div className="add-todo-modal__field">
+          <label htmlFor="new-todo-text">무엇을 할까요?</label>
+          <input
+            ref={titleRef} id="new-todo-text" className="add-todo-modal__title"
+            value={title} placeholder="할 일을 입력하세요" maxLength={50}
+            onChange={(event) => { setTitle(event.target.value); setTitleTouched(false); }}
+            onBlur={() => setTitleTouched(true)}
+            aria-invalid={titleTouched && !titleValid}
+            aria-describedby={titleTouched && !titleValid ? 'new-todo-title-error' : undefined}
+          />
+          {titleTouched && !titleValid && <p id="new-todo-title-error" className="add-todo-modal__error" role="alert">할 일을 입력해 주세요.</p>}
+        </div>
+
+        <fieldset className="add-todo-modal__categories">
+          <legend>카테고리</legend>
+          <div className="add-todo-modal__category-grid">
+            {categories.map((item) => (
+              <label key={item.name} className="add-todo-modal__category" style={{ '--category-color': item.color }}>
+                <input type="radio" name="new-todo-category" value={item.name} checked={category === item.name} onChange={() => setCategory(item.name)} />
+                <span><i aria-hidden="true" />{item.name}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="add-todo-modal__field">
+          <label htmlFor="new-todo-minutes">예상 시간</label>
+          <div className="add-todo-modal__stepper">
+            <button type="button" aria-label="예상 시간 5분 줄이기" onClick={() => stepTime(-5)} disabled={timeValid && time === 1}>−</button>
+            <div className={`add-todo-modal__time ${!timeValid ? 'is-invalid' : ''}`}>
+              <input id="new-todo-minutes" type="number" min="1" max="100" step="1" value={minutes}
+                onChange={(event) => setMinutes(event.target.value)} aria-invalid={!timeValid}
+                aria-describedby={!timeValid ? 'new-todo-time-error' : undefined} />
+              <span>분</span>
+            </div>
+            <button type="button" aria-label="예상 시간 5분 늘리기" onClick={() => stepTime(5)} disabled={timeValid && time === 100}>+</button>
+          </div>
+          {!timeValid && <p id="new-todo-time-error" className="add-todo-modal__error" role="alert">ⓘ 예상 시간은 1~100분 사이의 정수로 입력해 주세요.</p>}
+        </div>
+
+        <button type="submit" className="add-todo-modal__submit" aria-disabled={!canSubmit}>추가하기</button>
+      </form>
+    </dialog>
+  );
+}
+
+export default AddTodoModal;
