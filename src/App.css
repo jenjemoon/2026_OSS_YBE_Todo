@@ -126,3 +126,119 @@ input {
     font-weight: bold;
     margin-bottom: 10px;
 }
+/* Input Validation */
+.error-message {
+  color: #dc2626;
+  font-size: 13px;
+  margin: 8px 0 0;
+  text-align: left;
+}
+
+
+
+
+/* 22400330 백예원 / 최소 디자인 css 수정 */
+
+
+/* 전체 배경 */
+body {
+    background-color: #f5f5f0;
+    color: #252b32;
+}
+
+/* 메인 영역 */
+main {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+    gap: 25px;
+}
+
+/* Todo 입력 카드 */
+#todo-container {
+    background-color: white;
+    color: #252b32;
+    border: none;
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+}
+
+/* 제목 */
+#todo-list-header {
+    color: #252b32;
+    font-size: 28px;
+}
+
+/* 입력 폼 */
+#todo-container form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+/* 입력창 */
+#todo-container input,
+#todo-container select {
+    height: 45px;
+    width: auto;
+    min-width: 150px;
+    flex: 1;
+    border: 1px solid #e2e5e2;
+    border-radius: 10px;
+    background-color: #fafbf9;
+    color: #252b32;
+    font-size: 14px;
+}
+
+/* 추가 버튼 */
+#todo-container button {
+    height: 45px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 10px;
+    background-color: #b8d989;
+    color: #263326;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* Todo 목록 */
+#todo-list {
+    padding: 0;
+}
+
+/* Todo 카드 */
+#todo-item {
+    width: 100%;
+    max-width: 800px;
+    background-color: white;
+    color: #252b32;
+    border: 1px solid #e8eae5;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* Todo 글씨 */
+.todo-p {
+    color: #252b32;
+}
+
+/* Todo 버튼 */
+.buttons button {
+    border: 1px solid #e2e5e2;
+    background-color: #f7f8f5;
+    color: #333;
+}
+
+.buttons button:hover {
+    background-color: #b8d989;
+    color: #263326;
+    box-shadow: none;
+}
+
+/* Footer */
+footer p#copyright-text {
+    color: #999;
+}
