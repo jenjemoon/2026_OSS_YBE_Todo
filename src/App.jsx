@@ -204,6 +204,7 @@ function App() {
         />
         <AddTodoModal
           isOpen={isAddModalOpen}
+          onAdd={addTodo}
           onClose={() => setIsAddModalOpen(false)}
           />
       </main>
