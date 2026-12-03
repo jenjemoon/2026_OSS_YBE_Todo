@@ -22,7 +22,7 @@ function App() {
         ...todo,
         id: todo.id ?? crypto.randomUUID(),
       }));
-  });
+  }); 
 
 
   // // 20261201 경빈 validation -> 유효성 검사 todoform에서 관리 
@@ -171,7 +171,7 @@ function App() {
 
   return (
     <div id='main-container'>
-      <Header />
+      <Header todos={todos} />
       <main>
         <div id='todo-container'>
           <h2 id='todo-list-header'>Today TODO List</h2>
