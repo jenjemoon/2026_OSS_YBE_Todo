@@ -1,0 +1,52 @@
+.add-todo-modal {
+  box-sizing: border-box;
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 28px;
+  overflow-y: auto;
+  border: none;
+  border-radius: 28px;
+  background: #fff;
+  color: #171717;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 15%);
+}
+
+.add-todo-modal::backdrop {
+  background: rgb(0 0 0 / 20%);
+}
+
+.add-todo-modal .add-todo-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0;
+  margin-bottom: 24px;
+  background: transparent;
+}
+
+.add-todo-modal__header h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.add-todo-modal .add-todo-modal__close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #f1f1ef;
+  color: #222;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.add-todo-modal__close:focus-visible {
+  outline: 2px solid #4055ff;
+  outline-offset: 3px;
+}
