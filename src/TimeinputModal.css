@@ -1,0 +1,51 @@
+/* 실제 시간 입력 모달 배경 */
+.time-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.45);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+/* 실제 시간 입력 블록 */
+.time-modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+    width: 350px;
+    padding: 30px;
+    background-color: white;
+    border-radius: 18px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+}
+
+.time-modal-content h3 {
+    margin: 0;
+    text-align: center;
+    color: #252b32;
+}
+
+.time-modal-content input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #e2e5e2;
+    border-radius: 10px;
+    background-color: #fafbf9;
+    color: #252b32;
+}
+
+.time-modal-content button {
+    height: 45px;
+    border: none;
+    border-radius: 10px;
+    background-color: #b8d989;
+    color: #263326;
+    font-weight: bold;
+    cursor: pointer;
+}

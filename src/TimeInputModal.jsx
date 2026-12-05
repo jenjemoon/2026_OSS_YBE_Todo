@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './TimeInputModal.css';
 
 function TimeInputModal({ isOpen, onClose, onComplete }) {
   const [actualTime, setActualTime] = useState('');
@@ -6,11 +7,13 @@ function TimeInputModal({ isOpen, onClose, onComplete }) {
   const submit = (e) => {
     e.preventDefault();
 
-    if (actualTime === '' || Number(actualTime) <= 0) {
+    const time = Number(actualTime);
+
+    if (!Number.isInteger(time) || time < 1 || time > 999) {
       return;
     }
 
-    onComplete(Number(actualTime));
+    onComplete(time);
     setActualTime('');
   };
 
@@ -19,12 +22,14 @@ function TimeInputModal({ isOpen, onClose, onComplete }) {
   }
 
   return (
-    <div className="modal">
-      <form onSubmit={submit}>
+    <div className="time-modal-overlay">
+      <form className="time-modal-content" onSubmit={submit}>
         <h3>Actual time </h3>
         <input
           type="number"
           min="1"
+          max="999"
+          step="1"
           value={actualTime}
           onChange={(e) => setActualTime(e.target.value)}
           placeholder="Actual Time (m)"
