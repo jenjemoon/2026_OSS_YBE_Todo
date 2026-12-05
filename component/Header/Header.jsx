@@ -1,7 +1,7 @@
 import React from 'react'
 import './Header.css'
 
-function Header({ todos = [] }) {
+function Header({ todos = [], selectedCategory, onSelectCategory }) {
 
   // 22400330 백예원 - header / 요일, 카테고리
   const today = new Date();
@@ -12,7 +12,8 @@ function Header({ todos = [] }) {
     weekday: 'long'
   });
 
-  const categories = ['과제', '공부', '운동', '기타'];
+  // 고정 카테고리
+  const categories = ['일반', '과제', '공부', '운동', '기타'];
 
   const totalCount = todos.length;
 
@@ -27,32 +28,30 @@ function Header({ todos = [] }) {
           {formattedDate}
         </div>
       </div>
-{/* 
-      <div className="header-center">
-        <a
-          href="https://github.com/jenjemoon/react-todo.git"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="navbar-item"
-        >
-          Github
-        </a>
-      </div> */}
 
       {/* 오른쪽 */}
       <div className="header-stats">
 
-        <div className="stat-item total">
+        {/* 전체 Todo */}
+        <div
+          className={`stat-item ${selectedCategory === '전체' ? 'total' : ''}`}
+          onClick={() => onSelectCategory('전체')}
+        >
           전체 {totalCount}
         </div>
 
+        {/* 카테고리별 Todo */}
         {categories.map((category) => {
           const count = todos.filter(
             (todo) => todo.category === category
           ).length;
 
           return (
-            <div className="stat-item" key={category}>
+            <div
+              className={`stat-item ${selectedCategory === category ? 'total' : ''}`}
+              key={category}
+              onClick={() => onSelectCategory(category)}
+            >
               {category} {count}
             </div>
           );
@@ -63,8 +62,6 @@ function Header({ todos = [] }) {
   );
 }
 
-export default Header
 
-// header 추가 사항 : 
-// 카테고리별 해야할 일 숫자 나열 / + 오늘 무슨 요일인지? 날짜가 더 나으것같기더,,,
 
+export default Header;

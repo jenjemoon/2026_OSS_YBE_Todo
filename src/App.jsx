@@ -13,16 +13,16 @@ function App() {
     const savedTodos = localStorage.getItem("todos");
     //return savedTodos ? JSON.parse(savedTodos) : [];
 
-    if(!savedTodos) {
+    if (!savedTodos) {
       return [];
     }
     const parsedTodos = JSON.parse(savedTodos);
 
-      return parsedTodos.map((todo) => ({
-        ...todo,
-        id: todo.id ?? crypto.randomUUID(),
-      }));
-  }); 
+    return parsedTodos.map((todo) => ({
+      ...todo,
+      id: todo.id ?? crypto.randomUUID(),
+    }));
+  });
 
 
   // // 20261201 경빈 validation -> 유효성 검사 todoform에서 관리 
@@ -30,21 +30,19 @@ function App() {
   // const [error, setError] = useState('');
 
 
-    const [categories, setCategories] = useState(() => {
-    const savedCategories = localStorage.getItem("categories");
-    return savedCategories ? JSON.parse(savedCategories) : ['취미', '과제', '공부', '일반'];
-  });
+  const categories = ['일반', '과제', '공부', '운동', '기타'];
+  //카테고리 단순화 - 사용자의 추가 / 수정 불가 
+
+
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTodoId, setSelectedTodoId] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState('전체');
 
   useEffect(() => {
     localStorage.setItem("todos", JSON.stringify(todos));
   }, [todos]);
 
-  useEffect(() => {
-    localStorage.setItem("categories", JSON.stringify(categories));
-  }, [categories]);
 
   // 20261204 경빈 id 리팩토링
   const addTodo = (todo) => {
@@ -57,17 +55,10 @@ function App() {
     setTodos((prevTodos) => [...prevTodos, newTodo]);
   };
 
-  const addnewCategory = (newCategory) => {
-    if (categories.includes(newCategory)) {
-      return;
-    }
-    setCategories([...categories, newCategory]);
-  };
-
   // 경빈id 리팩토링 20261204 
   // 삭제를 id 기준으로 바꿈
   //const deleteTodo = (index) => {
-    const deleteTodo = (todoId) =>{
+  const deleteTodo = (todoId) => {
     //const newList = todos.filter((_, id) => index !== id);
     //setTodos(newList);
     setTodos((prevTodos) =>
@@ -91,31 +82,32 @@ function App() {
   //     setTodos(newList);
   //     return;
   //   }
-    const toggleTodo = (todoId) => {
-      const selectedTodo = todos.find((todo) => todo.id ===
-    todoId);
+  const toggleTodo = (todoId) => {
+    const selectedTodo = todos.find((todo) => todo.id ===
+      todoId);
 
-      if(!selectedTodo) {
-        return;
-      }
-      if (selectedTodo.completed) {
-        setTodos((prevTodos) =>
-          prevTodos.map((todo) =>
-            todo.id === todoId
-              ? { ...todo, completed: false, actualTime: null
-              }
-              : todo
-          )
-        );
-        return;
-      }
+    if (!selectedTodo) {
+      return;
+    }
+    if (selectedTodo.completed) {
+      setTodos((prevTodos) =>
+        prevTodos.map((todo) =>
+          todo.id === todoId
+            ? {
+              ...todo, completed: false, actualTime: null
+            }
+            : todo
+        )
+      );
+      return;
+    }
     // setSelectedTodoId(index);
-      setSelectedTodoId(todoId);
+    setSelectedTodoId(todoId);
 
     setIsModalOpen(true);
   };
-//  경빈 Id리팩토링 수정
-// 20261204 실제 시간 입력 후 완료 처리 바꿈
+  //  경빈 Id리팩토링 수정
+  // 20261204 실제 시간 입력 후 완료 처리 바꿈
 
   const completeTodo = (actualTime) => {
     setTodos((prevTodos) =>
@@ -125,6 +117,7 @@ function App() {
           : todo
       )
     );
+
     setIsModalOpen(false);
     setSelectedTodoId(null);
     // const newList = todos.map((todo, id) => {
@@ -132,7 +125,7 @@ function App() {
     //     return { ...todo, completed: true, actualTime: actualTime };
     //   }
     //   return todo;
-    };
+  };
 
 
 
@@ -157,36 +150,45 @@ function App() {
     //   return todo;
     // });
     setTodos((prevTodos) =>
-     prevTodos.map((todo) =>
-      todo.id === todoId
-        ? {...todo, text: inputText }
-        : todo
-    )
+      prevTodos.map((todo) =>
+        todo.id === todoId
+          ? { ...todo, text: inputText }
+          : todo
+      )
     );
     //setTodos(newList);
   };
 
-  const [isAddModalOpen, setIsAddModalOpen] = 
-  useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] =
+    useState(false);
+
+    // 선택한 카테고리에 해당하는 Todo만 필터링
+const filteredTodos = selectedCategory === '전체'
+  ? todos
+  : todos.filter((todo) => todo.category === selectedCategory);
 
   return (
     <div id='main-container'>
-      <Header todos={todos} />
+
+      <Header
+  todos={todos}
+  selectedCategory={selectedCategory}
+  onSelectCategory={setSelectedCategory}
+/>
       <main>
         <div id='todo-container'>
           <h2 id='todo-list-header'>Today TODO List</h2>
           <button type='button' onClick={() =>
             setIsAddModalOpen(true)}>
-                새 할 일 
-            </button>
+            새 할 일
+          </button>
           <TodoForm
-            categories={categories}
-            addTodo={addTodo}
-            addnewCategory={addnewCategory}
-          />
+  categories={categories}
+  addTodo={addTodo}
+/>
         </div>
         <ul id='todo-list'>
-          {todos.map((todo) => (
+         {filteredTodos.map((todo) => (
             <Todo
               key={todo.id}
               id={todo.id}
@@ -194,7 +196,7 @@ function App() {
               onDelete={deleteTodo}
               onToggle={toggleTodo}
               onEdit={editTodo}
-              />
+            />
           ))}
         </ul>
         <TimeInputModal
@@ -206,12 +208,12 @@ function App() {
           isOpen={isAddModalOpen}
           onAdd={addTodo}
           onClose={() => setIsAddModalOpen(false)}
-          />
+        />
       </main>
       <Footer />
     </div>
   );
-  
+
 }
 
 export default App;

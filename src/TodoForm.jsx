@@ -6,7 +6,6 @@ function TodoForm({ categories, addTodo, addnewCategory }) {
     const [inputText, setInputText] = useState('');
     const [category, setCategory] = useState('일반');
     const [estimatedTime, setEstimatedTime] = useState('');
-    const [newCategory, setNewCategory] = useState('');
     const [error, setError] = useState('');
 
 
@@ -34,17 +33,17 @@ function TodoForm({ categories, addTodo, addnewCategory }) {
         setError('');
     };
 
+//22400330백예원 - 카테고리 단순화를 위한 카테고리 수정 기능 제거 
+    // const handleAddCategory = () => {
+    //     const trimmedCategory = newCategory.trim();
 
-    const handleAddCategory = () => {
-        const trimmedCategory = newCategory.trim();
-
-        if (trimmedCategory === '' || categories.includes(trimmedCategory)) {
-            return;
-        }
-        addnewCategory(trimmedCategory);
-        setCategory(trimmedCategory);
-        setNewCategory('');
-    };
+    //     if (trimmedCategory === '' || categories.includes(trimmedCategory)) {
+    //         return;
+    //     }
+    //     addnewCategory(trimmedCategory);
+    //     setCategory(trimmedCategory);
+    //     setNewCategory('');
+    // };
 
 return (
     <form onSubmit={submit}>
@@ -68,15 +67,13 @@ return (
           </option>
         ))}
       </select>
-
+{/*  백예원 - 카테고리 단순화를 위한 카테고리 입력 화면 제거 
       <input
         type="text"
         value={newCategory}
         onChange={(e) => setNewCategory(e.target.value)}
         placeholder="New category"
-      />
-
-      <button type="button" onClick={handleAddCategory}>Add category</button>
+      /> */}
 
       <input
         type="number"
