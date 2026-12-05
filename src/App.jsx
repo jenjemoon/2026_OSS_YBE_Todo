@@ -5,6 +5,7 @@ import TodoForm from './TodoForm';
 import Header from '../component/Header/Header'
 import Footer from '../component/Footer/Footer'
 import TimeInputModal from './TimeInputModal';
+import AddTodoModal from './AddTodoModal';
 
 // 20261204 경빈 todos초기화 부분 수정
 function App() {
@@ -21,7 +22,7 @@ function App() {
         ...todo,
         id: todo.id ?? crypto.randomUUID(),
       }));
-  });
+  }); 
 
 
   // // 20261201 경빈 validation -> 유효성 검사 todoform에서 관리 
@@ -29,7 +30,7 @@ function App() {
   // const [error, setError] = useState('');
 
 
-  const [categories, setCategories] = useState(() => {
+    const [categories, setCategories] = useState(() => {
     const savedCategories = localStorage.getItem("categories");
     return savedCategories ? JSON.parse(savedCategories) : ['취미', '과제', '공부', '일반'];
   });
@@ -165,14 +166,19 @@ function App() {
     //setTodos(newList);
   };
 
-
+  const [isAddModalOpen, setIsAddModalOpen] = 
+  useState(false);
 
   return (
     <div id='main-container'>
-      <Header />
+      <Header todos={todos} />
       <main>
         <div id='todo-container'>
           <h2 id='todo-list-header'>Today TODO List</h2>
+          <button type='button' onClick={() =>
+            setIsAddModalOpen(true)}>
+                새 할 일 
+            </button>
           <TodoForm
             categories={categories}
             addTodo={addTodo}
@@ -196,10 +202,16 @@ function App() {
           onClose={closeTimeModal}
           onComplete={completeTodo}
         />
+        <AddTodoModal
+          isOpen={isAddModalOpen}
+          onAdd={addTodo}
+          onClose={() => setIsAddModalOpen(false)}
+          />
       </main>
       <Footer />
     </div>
   );
+  
 }
 
 export default App;

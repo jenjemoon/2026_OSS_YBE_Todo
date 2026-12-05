@@ -1,54 +1,89 @@
-nav {
+/* 전체 Header */
+.dashboard-header {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 30px;
+    justify-content: space-between;
     align-items: center;
     grid-area: header;
-}
-
-h1#brand-name {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-width: 5px 7px;
-    border-color: #f4f4f4;
-    border-radius: 20px;
-    padding: 10px;
-    color: #f4f4f4;
-    transition: 0.3s ease;
-    overflow: hidden;
-    height: 50px;
-    padding-bottom: 20px;
-}
-
-h1#brand-name:hover {
-    color: rgb(20, 20, 20);
-    background-color: #f4f4f4;
-    transform: translateY(-15px);
-    box-shadow: 5px 10px 5px rgb(0, 116, 116);
-}
-
-#navbar-list {
-    display: flex;
-    list-style: none;
+    width: 100%;
+    padding: 20px 25px;
+    box-sizing: border-box;
     gap: 20px;
 }
 
-.navbar-item {
-    text-decoration: none;
-    color: a#f4f4f4;
-    border-style: solid;
-    border-color: #f4f4f4;
-    padding: 10px;
-    border-radius: 10px;
-    transition: 0.3s ease;
-    margin-bottom: 20px;
+/* 왼쪽: 로고와 날짜 */
+.header-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
 }
 
-.navbar-item:hover {
-    background-color: #f4f4f4;
-    color: rgb(20, 20, 20);
-    box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
-    transform: translateY(-5px);
+/* 로고 */
+#brand-name {
+    margin: 0;
+    padding: 12px 22px;
+    background-color: #ffffff;
+    color: #222222;
+    border-radius: 18px;
+    font-size: 25px;
+    font-weight: 800;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* 날짜 */
+.header-date {
+    font-size: 14px;
+    color: #777777;
+    font-weight: 500;
+}
+
+/* 오른쪽: 카테고리 통계 */
+.header-stats {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 15px 20px;
+    background-color: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* 전체 및 카테고리 */
+.stat-item {
+    padding: 9px 13px;
+    border-radius: 12px;
+    background-color: #f5f6f2;
+    color: #555555;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* 전체 할 일 */
+.stat-item.total {
+    background-color: #222222;
+    color: #ffffff;
+}
+
+/* 카테고리 hover */
+.stat-item:not(.total):hover {
+    background-color: #e5efd9;
+    color: #526b3d;
+    transition: 0.2s ease;
+}
+
+/* 화면이 좁아질 때 */
+@media (max-width: 768px) {
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .header-stats {
+        width: 100%;
+        box-sizing: border-box;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
 }
