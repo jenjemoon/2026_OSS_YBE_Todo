@@ -158,7 +158,9 @@ function App() {
     );
     //setTodos(newList);
   };
+ 
 
+  //시간 비교 코드 
   const [isAddModalOpen, setIsAddModalOpen] =
     useState(false);
 
@@ -166,6 +168,21 @@ function App() {
 const filteredTodos = selectedCategory === '전체'
   ? todos
   : todos.filter((todo) => todo.category === selectedCategory);
+
+  // 예상 시간과 실제 시간의 오차 및 오차율 계산
+const calculateTimeError = (todo) => {
+  if (!todo.completed || todo.actualTime === null) {
+    return null;
+  }
+
+  const error = todo.actualTime - todo.estimatedTime;
+  const errorRate = Math.abs(error) / todo.estimatedTime * 100;
+
+  return {
+    error,
+    errorRate: errorRate.toFixed(1)
+  };
+};
 
   return (
     <div id='main-container'>
