@@ -5,8 +5,12 @@ main {
     grid-area: main;
     gap: 30px;
     padding: 10px;
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
 }
 
+/* 기존 form */
 form {
     grid-area: todo-add;
     display: flex;
@@ -21,41 +25,45 @@ form {
 input {
     height: 40px;
     width: 300px;
-    font-size: 20px;
-    border-radius: 20px;
+    font-size: 14px;
+    border-radius: 12px;
     border-style: none;
-    color: rgb(0, 110, 110);
+    color: #252b32;
     padding: 10px;
+    box-sizing: border-box;
 }
 
+/* Todo 입력 카드 */
 #todo-container {
-    background-color: #1d1c1c;
-    padding: 30px;
-    border-radius: 30px;
-    border-style: solid;
-    border-color: #f4f4f4;
-    color: whitesmoke;
+    background-color: white;
+    padding: 28px;
+    border-radius: 22px;
+    border: none;
+    color: #252b32;
     gap: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
 }
 
+/* 추가 버튼 */
 #submit_button {
-    background-color: rgb(20, 20, 20);
-    height: 50px;
+    background-color: #c5e58f;
+    height: 45px;
     width: 80px;
-    border-radius: 20px;
-    transition: 0.3s ease;
-    border-color: #f4f4f4;
-    color: #f4f4f4;
+    border-radius: 12px;
+    transition: 0.2s ease;
+    border: none;
+    color: #263326;
     font-family: sans-serif;
-    font-size: large;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
 }
 
 #submit_button:hover {
-    color: rgb(20, 20, 20);
-    background-color: #f4f4f4;
-    box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+    background-color: #acd477;
 }
 
+/* Todo 입력 영역 */
 #todo-input-group {
     display: flex;
     justify-content: center;
@@ -63,79 +71,110 @@ input {
     gap: 10px;
 }
 
+/* Todo 카드 */
 #todo-item {
     margin: 0 auto;
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
-    border-style: solid;
-    border-color: #f4f4f4;
-    border-radius: 20px;
-    padding: 15px;
-    width: 500px;
+    gap: 10px 15px;
+    border: 1px solid #e8eae5;
+    border-radius: 18px;
+    padding: 22px;
+    width: 100%;
+    max-width: 800px;
+    box-sizing: border-box;
+    background-color: white;
+    color: #252b32;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    transition: 0.2s ease;
 }
 
-.buttons {
-    display: flex;
-    grid-area: button;
-    gap: 8px;
-    justify-content: flex-end;
+#todo-item:hover {
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.07);
 }
 
+/* Todo 제목 */
 .todo-p {
-    grid-area: text;
+    flex: 1 1 100%;
     display: block;
-    color: whitesmoke;
-    font-size: 18px;
-    margin: 0;
-    padding-right: 15px;
+    color: #252b32;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 0 5px;
+    padding-right: 10px;
     word-break: break-word;
     overflow-wrap: anywhere;
 }
 
-.buttons button {
-    width: 70px;
-    height: 40px;
+/* 카테고리 및 시간 정보 */
+#todo-item > p:not(.todo-p) {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 7px 11px;
     border-radius: 10px;
-    border: 1px solid #f4f4f4;
-    background-color: transparent;
-    color: #f4f4f4;
-    font-weight: bold;
+    background-color: #f5f6f2;
+    color: #555d54;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* 버튼 영역 */
+.buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-left: auto;
+}
+
+.buttons button {
+    min-width: 65px;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 11px;
+    border: 1px solid #e5e7e2;
+    background-color: #f7f8f5;
+    color: #333;
+    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
-    transition: 0.3s ease;
+    transition: 0.2s ease;
 }
 
 .buttons button:hover {
-    background-color: #f4f4f4;
-    color: rgb(20, 20, 20);
-    box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+    background-color: #c5e58f;
+    color: #263326;
+    border-color: #c5e58f;
 }
 
+/* Todo 목록 */
 #todo-list {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 14px;
+    padding: 0;
+    list-style: none;
 }
 
+/* 제목 */
 #todo-list-header {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: whitesmoke;
-    font-size: 3pc;
+    color: #252b32;
+    font-size: 28px;
     font-weight: bold;
-    margin-bottom: 10px;
+    margin-bottom: 20px;
 }
+
 /* Input Validation */
 .error-message {
-  color: #dc2626;
-  font-size: 13px;
-  margin: 8px 0 0;
-  text-align: left;
+    color: #dc2626;
+    font-size: 13px;
+    margin: 8px 0 0;
+    text-align: left;
 }
-
-
-
 
 /* 22400330 백예원 / 최소 디자인 css 수정 */
 
@@ -144,6 +183,7 @@ input {
 body {
     background-color: #f5f5f0;
     color: #252b32;
+    margin: 0;
 }
 
 /* 메인 영역 */
@@ -159,9 +199,9 @@ main {
     background-color: white;
     color: #252b32;
     border: none;
-    border-radius: 18px;
-    padding: 25px;
-    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+    border-radius: 22px;
+    padding: 28px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
 }
 
 /* 제목 */
@@ -185,11 +225,20 @@ main {
     width: auto;
     min-width: 150px;
     flex: 1;
-    border: 1px solid #e2e5e2;
-    border-radius: 10px;
+    border: 1px solid #e8eae5;
+    border-radius: 12px;
     background-color: #fafbf9;
     color: #252b32;
     font-size: 14px;
+    padding: 0 12px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+#todo-container input:focus,
+#todo-container select:focus {
+    border-color: #b8d989;
+    box-shadow: 0 0 0 3px rgba(184, 217, 137, 0.2);
 }
 
 /* 추가 버튼 */
@@ -197,11 +246,16 @@ main {
     height: 45px;
     padding: 0 20px;
     border: none;
-    border-radius: 10px;
-    background-color: #b8d989;
+    border-radius: 12px;
+    background-color: #c5e58f;
     color: #263326;
     cursor: pointer;
     font-weight: bold;
+    transition: 0.2s ease;
+}
+
+#todo-container button:hover {
+    background-color: #acd477;
 }
 
 /* Todo 목록 */
@@ -216,8 +270,8 @@ main {
     background-color: white;
     color: #252b32;
     border: 1px solid #e8eae5;
-    border-radius: 14px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    border-radius: 18px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
 }
 
 /* Todo 글씨 */
@@ -227,13 +281,13 @@ main {
 
 /* Todo 버튼 */
 .buttons button {
-    border: 1px solid #e2e5e2;
+    border: 1px solid #e5e7e2;
     background-color: #f7f8f5;
     color: #333;
 }
 
 .buttons button:hover {
-    background-color: #b8d989;
+    background-color: #c5e58f;
     color: #263326;
     box-shadow: none;
 }
@@ -241,4 +295,194 @@ main {
 /* Footer */
 footer p#copyright-text {
     color: #999;
+}
+
+/* 백예원 - 예상 시간과 실제 시간 비교 */
+
+.time-error {
+    font-weight: bold;
+    font-size: 14px;
+    margin: 5px 0;
+    color: #d97736;
+}
+
+.error-rate {
+    font-size: 13px;
+    color: #777;
+    margin: 5px 0 10px;
+}
+
+/* 모바일 화면 대응 */
+@media (max-width: 768px) {
+    main {
+        width: 95%;
+        padding: 5px;
+    }
+
+    #todo-container {
+        padding: 20px;
+    }
+
+    #todo-container form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #todo-container input,
+    #todo-container select {
+        width: 100%;
+    }
+
+    #todo-item {
+        padding: 16px;
+        gap: 10px;
+    }
+
+    .buttons {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-start;
+    }
+
+    .buttons button {
+        flex: 1;
+    }
+
+    #todo-list-header {
+        font-size: 23px;
+    }
+}
+
+/* 백예원 - Todo 카드 UI 개선 */
+
+/* Todo 카드 전체 */
+#todo-item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+    padding: 22px;
+    width: 100%;
+    max-width: 800px;
+    box-sizing: border-box;
+    border: 1px solid #e9ebe5;
+    border-radius: 20px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+/* 제목과 카테고리 */
+.todo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.todo-header .todo-p {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+    color: #252b32;
+}
+
+.todo-category {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background-color: #edf5e3;
+    color: #648344;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* 시간 정보 영역 */
+.todo-time-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* 시간 정보 개별 카드 */
+.time-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 90px;
+    padding: 12px 15px;
+    border-radius: 13px;
+    background-color: #f6f7f3;
+}
+
+.time-label {
+    color: #858b82;
+    font-size: 12px;
+}
+
+.time-value {
+    color: #252b32;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* 오차 */
+.error-box {
+    background-color: #fff3e9;
+}
+
+.error-box .time-value {
+    color: #d97736;
+}
+
+/* 오차율 */
+.error-rate-box {
+    background-color: #edf5e3;
+}
+
+.error-rate-box .time-value {
+    color: #648344;
+}
+
+/* 버튼 */
+#todo-item .buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-left: 0;
+}
+
+#todo-item .buttons button {
+    min-width: 65px;
+    height: 38px;
+    border: 1px solid #e8eae5;
+    border-radius: 11px;
+    background-color: #f7f8f5;
+    color: #333333;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#todo-item .buttons button:hover {
+    background-color: #c5e58f;
+    border-color: #c5e58f;
+}
+
+/* 모바일 화면 */
+@media (max-width: 768px) {
+    .todo-header {
+        align-items: flex-start;
+    }
+
+    .todo-time-info {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .time-box {
+        min-width: 0;
+    }
+
+    #todo-item .buttons button {
+        flex: 1;
+    }
 }
