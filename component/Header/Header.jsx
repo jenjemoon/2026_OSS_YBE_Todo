@@ -65,7 +65,6 @@ function Header({ todos = [] }) {
 
 export default Header
 
-
 // header 추가 사항 : 
 // 카테고리별 해야할 일 숫자 나열 / + 오늘 무슨 요일인지? 날짜가 더 나으것같기더,,,
 
