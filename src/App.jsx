@@ -6,6 +6,7 @@ import Header from '../component/Header/Header'
 import Footer from '../component/Footer/Footer'
 import TimeInputModal from './TimeInputModal';
 import AddTodoModal from './AddTodoModal';
+import CategoryStats from './Categorystats';
 
 // 20261204 경빈 todos초기화 부분 수정
 function App() {
@@ -158,40 +159,40 @@ function App() {
     );
     //setTodos(newList);
   };
- 
+
 
   //시간 비교 코드 
   const [isAddModalOpen, setIsAddModalOpen] =
     useState(false);
 
-    // 선택한 카테고리에 해당하는 Todo만 필터링
-const filteredTodos = selectedCategory === '전체'
-  ? todos
-  : todos.filter((todo) => todo.category === selectedCategory);
+  // 선택한 카테고리에 해당하는 Todo만 필터링
+  const filteredTodos = selectedCategory === '전체'
+    ? todos
+    : todos.filter((todo) => todo.category === selectedCategory);
 
   // 예상 시간과 실제 시간의 오차 및 오차율 계산
-const calculateTimeError = (todo) => {
-  if (!todo.completed || todo.actualTime === null) {
-    return null;
-  }
+  const calculateTimeError = (todo) => {
+    if (!todo.completed || todo.actualTime === null) {
+      return null;
+    }
 
-  const error = todo.actualTime - todo.estimatedTime;
-  const errorRate = Math.abs(error) / todo.estimatedTime * 100;
+    const error = todo.actualTime - todo.estimatedTime;
+    const errorRate = Math.abs(error) / todo.estimatedTime * 100;
 
-  return {
-    error,
-    errorRate: errorRate.toFixed(1)
+    return {
+      error,
+      errorRate: errorRate.toFixed(1)
+    };
   };
-};
 
   return (
     <div id='main-container'>
 
       <Header
-  todos={todos}
-  selectedCategory={selectedCategory}
-  onSelectCategory={setSelectedCategory}
-/>
+        todos={todos}
+        selectedCategory={selectedCategory}
+        onSelectCategory={setSelectedCategory}
+      />
       <main>
         <div id='todo-container'>
           <h2 id='todo-list-header'>Today TODO List</h2>
@@ -200,12 +201,19 @@ const calculateTimeError = (todo) => {
             새 할 일
           </button>
           <TodoForm
-  categories={categories}
-  addTodo={addTodo}
-/>
+            categories={categories}
+            addTodo={addTodo}
+          />
         </div>
+
+        <CategoryStats
+          todos={todos}
+          categories={categories}
+        />
+
+
         <ul id='todo-list'>
-         {filteredTodos.map((todo) => (
+          {filteredTodos.map((todo) => (
             <Todo
               key={todo.id}
               id={todo.id}

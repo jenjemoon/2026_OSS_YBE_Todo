@@ -434,12 +434,25 @@ footer p#copyright-text {
     color: #d97736;
 }
 
-/* 오차율 */
+
+/* 시간 분석 */
 .error-rate-box {
     background-color: #edf5e3;
 }
-
+/* 기본 상태 및 동일 */
 .error-rate-box .time-value {
+    color: #648344;
+}
+/* 예상 시간보다 초과 */
+.error-rate-box.over .time-value {
+    color: #dc2626;
+}
+/* 예상 시간보다 단축 */
+.error-rate-box.under .time-value {
+    color: #2563eb;
+}
+/* 예상 시간과 실제 시간 동일 */
+.error-rate-box.same .time-value {
     color: #648344;
 }
 
