@@ -44,12 +44,14 @@ export default async function handler(req, res) {
               parts: [
                 {
                   text: `
-                    다음 할 일의 예상 소요 시간을 알려줘.
-                    할 일: ${task}
+                        다음 할 일의 예상 소요 시간을 알려줘.
+                        할 일: ${task.trim()}
 
-                    예상 시간과 간단한 이유를
-                    한국어로 답변해줘.
-                  `
+                        JSON 객체 하나만 반환해줘. 마크다운 코드 블록은 쓰지 마.
+                        estimatedTime은 분 단위의 양의 정수 하나로 작성해줘.
+                        reason은 짧은 한국어 문장으로 작성해줘.
+                        예시: {"estimatedTime":18,"reason":"10페이지를 읽는 시간을 반영했습니다."}
+                      `
                 }
               ]
             }
@@ -81,8 +83,33 @@ export default async function handler(req, res) {
       });
     }
 
-    return res.status(200).json({ estimate });
+let result;
 
+try {
+  result = JSON.parse(estimate);
+} catch {
+  return res.status(502).json({
+    error: "Gemini 응답을 읽을 수 없습니다."
+  });
+}
+
+const { estimatedTime, reason } = result ?? {};
+
+if (
+  !Number.isInteger(estimatedTime) ||
+  estimatedTime < 1 ||
+  typeof reason !== "string" ||
+  !reason.trim()
+) {
+  return res.status(502).json({
+    error: "Gemini가 예상 시간이나 이유를 올바르게 반환하지 않았습니다."
+  });
+}
+
+return res.status(200).json({
+  estimatedTime,
+  reason: reason.trim()
+});
   } catch (error) {
     return res.status(500).json({
       error: "서버 오류가 발생했습니다."

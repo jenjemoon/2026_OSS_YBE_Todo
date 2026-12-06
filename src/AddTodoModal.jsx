@@ -16,6 +16,10 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
   const [minutes, setMinutes] = useState('30');
   const [titleTouched, setTitleTouched] = useState(false);
 
+  const [isEstimating, setIsEstimating] = useState(false);
+  const [estimateReason, setEstimateReason] = useState('');
+  const [estimateError, setEstimateError] = useState('');
+
   const cleanTitle = title.trim();
   const titleValid = cleanTitle.length >= 1 && cleanTitle.length <= 50;
   const time = Number(minutes);
@@ -51,6 +55,37 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
   const stepTime = (amount) => {
     const base = Number.isFinite(time) ? Math.round(time) : 1;
     setMinutes(String(Math.min(100, Math.max(1, base + amount))));
+  };
+  
+  // 20261206 gemini api fetch 경빈
+
+  const requestEstimate = async () => {
+    if(!titleValid || isEstimating) return;
+
+    setIsEstimating(true);
+    setEstimateReason('');
+    setEstimateError('');
+
+    try{
+      const response = await fetch('/api/estimate', {
+        method: 'POST',
+        headers: {'Content-Type' : 'application/json'},
+        body : JSON.stringify({task: cleanTitle}),     
+    });
+
+     if (!Number.isInteger(estimatedTime) || estimatedTime < 1 || estimatedTime > 100) {
+        setEstimateError('예상 시간이 1~100분 범위를 벗어났어요. 시간을 직접 입력해 주세요.');
+        return;
+      }
+
+    setMinutes(String(estimatedTime));
+    setEstimateReason(reason);
+  }catch {
+    setEstimateError('AI 예상 시간을 가져오지 못했어요. 시간을 직접 입력해주세요.');
+
+  } finally {
+    setIsEstimating(false);
+  }
   };
 
   const submit = (event) => {
@@ -107,7 +142,12 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
 
         <div className="add-todo-modal__field">
           <label htmlFor="new-todo-minutes">예상 시간</label>
-          <div className="add-todo-modal__stepper">
+          <button type='button' onClick={requestEstimate} disabled={!titleValid || isEstimating}>
+            {isEstimating ? '예상 시간 계산 중...' : 'AI 예상 시간 받기'}
+          </button>
+          {estimateReason && <p role="status">{estimateReason}</p>}    
+          {estimateError && <p role="alert">{estimateError}</p>}
+            <div className="add-todo-modal__stepper">
             <button type="button" aria-label="예상 시간 5분 줄이기" onClick={() => stepTime(-5)} disabled={timeValid && time === 1}>−</button>
             <div className={`add-todo-modal__time ${!timeValid ? 'is-invalid' : ''}`}>
               <input id="new-todo-minutes" type="number" min="1" max="100" step="1" value={minutes}
