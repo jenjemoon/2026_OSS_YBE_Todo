@@ -220,6 +220,7 @@ function App() {
         </ul>
         <TimeInputModal
           isOpen={isModalOpen}
+          todo={todos.find((todo) => todo.id === selectedTodoId)}
           onClose={closeTimeModal}
           onComplete={completeTodo}
         />
