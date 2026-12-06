@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import './AddTodoModal.css';
 
+const MAX_ESTIMATED_MINUTES = 999;
+
 const categories = [
   { name: '과제', color: '#4055ff' },
   { name: '공부', color: '#8539f5' },
@@ -28,7 +30,7 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
   const cleanTitle = title.trim();
   const titleValid = cleanTitle.length >= 1 && cleanTitle.length <= 50;
   const time = Number(minutes);
-  const timeValid = minutes.trim() !== '' && Number.isInteger(time) && time >= 1 && time <= 100;
+  const timeValid = minutes.trim() !== '' && Number.isInteger(time) && time >= 1 && time <= MAX_ESTIMATED_MINUTES;
   const canSubmit = titleValid && timeValid;
 
   useEffect(() => {
@@ -72,7 +74,7 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
   const stepTime = (amount) => {
     minutesEditedRef.current = true;
     const base = Number.isFinite(time) ? Math.round(time) : 1;
-    setMinutes(String(Math.min(100, Math.max(1, base + amount))));
+    setMinutes(String(Math.min(MAX_ESTIMATED_MINUTES, Math.max(1, base + amount))));
   };
   
   // 20261206 gemini api fetch 경빈
@@ -97,8 +99,8 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
     if (!response.ok) throw new Error('Estimate request failed');
     const { estimatedTime, reason } = await response.json();
     if(estimateRequestRef.current !== controller) return;
-     if (!Number.isInteger(estimatedTime) || estimatedTime < 1 || estimatedTime > 100) {
-        setEstimateError('예상 시간이 1~100분 범위를 벗어났어요. 시간을 직접 입력해 주세요.');
+     if (!Number.isInteger(estimatedTime) || estimatedTime < 1 || estimatedTime > MAX_ESTIMATED_MINUTES) {
+        setEstimateError(`예상 시간이 1~${MAX_ESTIMATED_MINUTES}분 범위를 벗어났어요. 시간을 직접 입력해 주세요.`);
         return;
       }
       setSuggestedMinutes(estimatedTime);
@@ -188,7 +190,7 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
             <div className="add-todo-modal__stepper">
             <button type="button" aria-label="예상 시간 5분 줄이기" onClick={() => stepTime(-5)} disabled={timeValid && time === 1}>−</button>
             <div className={`add-todo-modal__time ${!timeValid ? 'is-invalid' : ''}`}>
-              <input id="new-todo-minutes" type="number" min="1" max="100" step="1" value={minutes}
+              <input id="new-todo-minutes" type="number" min="1" max={MAX_ESTIMATED_MINUTES} step="1" value={minutes}
                 onChange={(event) => {
                   minutesEditedRef.current = true;
                   setMinutes(event.target.value);
@@ -196,9 +198,9 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
                 aria-describedby={!timeValid ? 'new-todo-time-error' : undefined} />
               <span>분</span>
             </div>
-            <button type="button" aria-label="예상 시간 5분 늘리기" onClick={() => stepTime(5)} disabled={timeValid && time === 100}>+</button>
+            <button type="button" aria-label="예상 시간 5분 늘리기" onClick={() => stepTime(5)} disabled={timeValid && time === MAX_ESTIMATED_MINUTES}>+</button>
           </div>
-          {!timeValid && <p id="new-todo-time-error" className="add-todo-modal__error" role="alert">ⓘ 예상 시간은 1~100분 사이의 정수로 입력해 주세요.</p>}
+          {!timeValid && <p id="new-todo-time-error" className="add-todo-modal__error" role="alert">ⓘ 예상 시간은 1~{MAX_ESTIMATED_MINUTES}분 사이의 정수로 입력해 주세요.</p>}
                     <div className="add-todo-modal__estimate">
             {isEstimating && <p role="status">AI 예상 시간 계산 중…</p>}
 
