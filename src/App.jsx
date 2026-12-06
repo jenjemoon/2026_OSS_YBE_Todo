@@ -137,34 +137,28 @@ function App() {
 
   //22400330 백예원 - edit 
   // 20261204 경빈 수정부분 id 기준으로 바꿈
-  const editTodo = (todoId, newText) => {
-    const inputText = newText.trim();
-
-    if (inputText === '') {
-      return;
-    }
-
-    // const newList = todos.map((todo, id) => {
-    //   if (id === index) {
-    //     return { ...todo, text: inputText };
-    //   }
-    //   return todo;
-    // });
+  const editTodo = (todoId,{text, category, estimatedTime}) => {
     setTodos((prevTodos) =>
       prevTodos.map((todo) =>
-        todo.id === todoId
-          ? { ...todo, text: inputText }
-          : todo
+        todo.id === todoId ? {...todo, text, category, estimatedTime} : todo
       )
     );
-    //setTodos(newList);
   };
+   
+
 
 
   //시간 비교 코드 
   const [isAddModalOpen, setIsAddModalOpen] =
     useState(false);
 
+  const[editingTodoId, setEditingTodoId] = useState(null);
+  const editingTodo = todos.find((todo) => todo.id === editingTodoId);
+
+  const openEditModal = (todoId) => {
+    setEditingTodoId(todoId);
+    setIsAddModalOpen(true);
+  }
   // 선택한 카테고리에 해당하는 Todo만 필터링
   const filteredTodos = selectedCategory === '전체'
     ? todos
@@ -220,7 +214,7 @@ function App() {
               todo={todo}
               onDelete={deleteTodo}
               onToggle={toggleTodo}
-              onEdit={editTodo}
+              onEdit={openEditModal}
             />
           ))}
         </ul>
@@ -231,8 +225,18 @@ function App() {
         />
         <AddTodoModal
           isOpen={isAddModalOpen}
-          onAdd={addTodo}
-          onClose={() => setIsAddModalOpen(false)}
+          editingTodo={editingTodo}
+          onAdd={(values) => {
+            if (editingTodo) {
+              editTodo(editingTodo.id, values);
+            } else {
+              addTodo(values);
+            }
+          }}
+          onClose={() => {
+            setIsAddModalOpen(false);
+            setEditingTodoId(null);
+          }}
         />
       </main>
       <Footer />

@@ -6,7 +6,13 @@ const MAX_ESTIMATED_MINUTES = 999;
 
 const categories = ['과제', '공부', '운동', '기타'];
 
-function AddTodoModal({ isOpen, onClose, onAdd }) {
+function AddTodoModal({ isOpen, onClose, onAdd ,editingTodo }) {
+  const isEditing = Boolean(editingTodo);
+  const originalCategory = editingTodo?.category;
+  const categoryOptions = 
+    originalCategory && !categories.includes(originalCategory)
+      ? [...categories, originalCategory]
+      : categories;
   const dialogRef = useRef(null);
   const titleRef = useRef(null);
   const minutesEditedRef = useRef(false);
@@ -35,6 +41,12 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
       if (dialog.open) dialog.close();
       return;
     }
+    if(editingTodo){
+      setTitle(editingTodo.text ?? '');
+      setCategory(editingTodo.category || '기타');
+      setMinutes(String(editingTodo.estimatedTime ?? 30));
+      minutesEditedRef.current = true;
+    }
     const opener = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     if (!dialog.open) dialog.showModal();
@@ -45,7 +57,7 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
       document.body.style.overflow = previousOverflow;
       opener?.focus();
     };
-  }, [isOpen]);
+  }, [isOpen, editingTodo]);
 
   const clearEstimate = () => {
     estimateRequestRef.current?.abort();
@@ -139,7 +151,7 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
       }}
     >
       <header className="add-todo-modal__header">
-        <h2 id="add-todo-title">새 할 일</h2>
+        <h2 id="add-todo-title">{isEditing ? '할 일 수정' : '새 할 일'}</h2>
         <button type="button" className="add-todo-modal__close" aria-label="새 할 일 창 닫기" onClick={close}>×</button>
       </header>
 
@@ -171,7 +183,7 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
         <fieldset className="add-todo-modal__categories">
           <legend>카테고리</legend>
           <div className="add-todo-modal__category-grid">
-            {categories.map((name) => (
+            {categoryOptions.map((name) => (
               <label key={name} className="add-todo-modal__category" style={{ '--category-color': categoryColors.get(name) }}>
                 <input type="radio" name="new-todo-category" value={name} checked={category === name} onChange={() => setCategory(name)} />
                 <span><i aria-hidden="true" />{name}</span>
@@ -235,7 +247,7 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
           </div>
         </div>
 
-        <button type="submit" className="add-todo-modal__submit" aria-disabled={!canSubmit}>추가하기</button>
+        <button type="submit" className="add-todo-modal__submit" aria-disabled={!canSubmit}>{isEditing ? '저장하기' : '추가하기'}</button>
       </form>
     </dialog>
   );

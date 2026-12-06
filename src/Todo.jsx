@@ -79,15 +79,15 @@ function Todo({ id, todo, onToggle, onDelete, onEdit }) {
 
         <div className='buttons'>
           <button type='button' onClick={() => onToggle(id)}>
-            {todo.completed ? 'Undo' : 'Complete'}
+            {todo.completed ? '완료 취소' : '완료'}
           </button>
 
           <button type='button' onClick={() => onDelete(id)}>
-            Delete
+            삭제
           </button>
 
           {/* //22400330 백예원 */}
-          <button
+          {/* <button
             type="button"
             onClick={() => {
               const newText = prompt(todo.text);
@@ -97,7 +97,11 @@ function Todo({ id, todo, onToggle, onDelete, onEdit }) {
               }
             }}
           >
-            Edit
+            수정
+          </button> */}
+          {/* 경빈 20261206 수정버튼 */}
+          <button type='button' onClick={() => onEdit(id)}>
+            수정
           </button>
         </div>
     </li>
