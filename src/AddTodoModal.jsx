@@ -13,6 +13,7 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
   const titleRef = useRef(null);
   const minutesEditedRef = useRef(false);
   const estimateRequestRef = useRef(null);
+  const [suggestedMinutes, setSuggestedMinutes] = useState(null);
   // 마지막으로 자동 요청한 제목 기억하는 변수
   const lastAutoEstimateTitleRef = useRef('');
   const [title, setTitle] = useState('');
@@ -54,6 +55,7 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
     setIsEstimating(false);
     setEstimateReason('');
     setEstimateError('');
+    setSuggestedMinutes(null);
   }
 
   const close = () => {
@@ -82,6 +84,7 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
     estimateRequestRef.current = controller;
     setIsEstimating(true);
     setEstimateReason('');
+    setSuggestedMinutes(null);
     setEstimateError('');
 
     try{
@@ -98,7 +101,7 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
         setEstimateError('예상 시간이 1~100분 범위를 벗어났어요. 시간을 직접 입력해 주세요.');
         return;
       }
-
+      setSuggestedMinutes(estimatedTime);
       if (!minutesEditedRef.current) {
           setMinutes(String(estimatedTime));
       }
@@ -181,11 +184,7 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
 
         <div className="add-todo-modal__field">
           <label htmlFor="new-todo-minutes">예상 시간</label>
-          <button type='button' onClick={requestEstimate} disabled={!titleValid || isEstimating}>
-            {isEstimating ? '예상 시간 계산 중...' : 'AI 예상 시간 받기'}
-          </button>
-          {estimateReason && <p role="status">{estimateReason}</p>}    
-          {estimateError && <p role="alert">{estimateError}</p>}
+          
             <div className="add-todo-modal__stepper">
             <button type="button" aria-label="예상 시간 5분 줄이기" onClick={() => stepTime(-5)} disabled={timeValid && time === 1}>−</button>
             <div className={`add-todo-modal__time ${!timeValid ? 'is-invalid' : ''}`}>
@@ -200,6 +199,42 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
             <button type="button" aria-label="예상 시간 5분 늘리기" onClick={() => stepTime(5)} disabled={timeValid && time === 100}>+</button>
           </div>
           {!timeValid && <p id="new-todo-time-error" className="add-todo-modal__error" role="alert">ⓘ 예상 시간은 1~100분 사이의 정수로 입력해 주세요.</p>}
+                    <div className="add-todo-modal__estimate">
+            {isEstimating && <p role="status">AI 예상 시간 계산 중…</p>}
+
+            {suggestedMinutes !== null && (
+              time === suggestedMinutes ? (
+                <p role="status">✦ AI 추천 {suggestedMinutes}분</p>
+              ) : (
+                <button
+                  type="button"
+                  className="add-todo-modal__estimate-action"
+                  onClick={() => {
+                    minutesEditedRef.current = true;
+                    setMinutes(String(suggestedMinutes));
+                  }}
+                >
+                  ✦ AI 추천 {suggestedMinutes}분 적용
+                </button>
+              )
+            )}
+
+            {estimateReason && (
+              <p className="add-todo-modal__estimate-reason">{estimateReason}</p>
+            )}
+
+            {estimateError && <p role="alert">{estimateError}</p>}
+
+            {!isEstimating && suggestedMinutes === null && titleValid && (
+              <button
+                type="button"
+                className="add-todo-modal__estimate-action"
+                onClick={requestEstimate}
+              >
+                {estimateError ? '다시 시도' : '✦ AI 추천 받기'}
+              </button>
+            )}
+          </div>
         </div>
 
         <button type="submit" className="add-todo-modal__submit" aria-disabled={!canSubmit}>추가하기</button>
