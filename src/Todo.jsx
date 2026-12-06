@@ -3,6 +3,20 @@ import './App.css';
 
 function Todo({ id, todo, onToggle, onDelete, onEdit }) {
 
+
+  //백예원 - 오차율 수정 
+  // 예상 시간과 실제 시간의 차이
+  const timeDifference = todo.actualTime - todo.estimatedTime;
+
+  // 예상 시간 대비 차이의 비율
+  const errorRate = todo.estimatedTime > 0
+    ? Math.abs(timeDifference) / todo.estimatedTime * 100
+    : null;
+  const timeStatus =
+    timeDifference > 0 ? 'over' :
+      timeDifference < 0 ? 'under' :
+        'same';
+
   return (
     <li id='todo-item'>
 
@@ -48,43 +62,43 @@ function Todo({ id, todo, onToggle, onDelete, onEdit }) {
                 {todo.actualTime - todo.estimatedTime}분
               </span>
             </div>
-
-            <div className="time-box error-rate-box">
-              <span className="time-label">오차율</span>
+            <div className={`time-box error-rate-box ${timeStatus}`}>
+              <span className="time-label">시간 분석</span>
               <span className="time-value">
-                {todo.estimatedTime > 0
-                  ? (Math.abs(todo.actualTime - todo.estimatedTime)
-                      / todo.estimatedTime * 100).toFixed(1) + '%'
-                  : '계산 불가'}
+                {errorRate === null ? '계산 불가' :
+                  timeStatus === 'over' ? `${errorRate.toFixed(1)}% 초과` :
+                    timeStatus === 'under' ? `${errorRate.toFixed(1)}% 단축` :
+                      '동일'
+                }
               </span>
             </div>
           </>
         )}
       </div>
 
-      <div className='buttons'>
-        <button type='button' onClick={() => onToggle(id)}>
-          {todo.completed ? 'Undo' : 'Complete'}
-        </button>
+        <div className='buttons'>
+          <button type='button' onClick={() => onToggle(id)}>
+            {todo.completed ? 'Undo' : 'Complete'}
+          </button>
 
-        <button type='button' onClick={() => onDelete(id)}>
-          Delete
-        </button>
+          <button type='button' onClick={() => onDelete(id)}>
+            Delete
+          </button>
 
-        {/* //22400330 백예원 */}
-        <button
-          type="button"
-          onClick={() => {
-            const newText = prompt(todo.text);
+          {/* //22400330 백예원 */}
+          <button
+            type="button"
+            onClick={() => {
+              const newText = prompt(todo.text);
 
-            if (newText !== null && newText.trim() !== '') {
-              onEdit(id, newText.trim());
-            }
-          }}
-        >
-          Edit
-        </button>
-      </div>
+              if (newText !== null && newText.trim() !== '') {
+                onEdit(id, newText.trim());
+              }
+            }}
+          >
+            Edit
+          </button>
+        </div>
     </li>
   );
 }
