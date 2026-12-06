@@ -7,6 +7,7 @@ import Footer from '../component/Footer/Footer'
 import TimeInputModal from './TimeInputModal';
 import AddTodoModal from './AddTodoModal';
 import CategoryStats from './Categorystats';
+import EditTodoModal from './EditModal';
 
 // 20261204 경빈 todos초기화 부분 수정
 function App() {
@@ -39,6 +40,9 @@ function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTodoId, setSelectedTodoId] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('전체');
+  // 백예원 - Todo 수정 모달
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedEditTodo, setSelectedEditTodo] = useState(null);
 
   useEffect(() => {
     localStorage.setItem("todos", JSON.stringify(todos));
@@ -137,29 +141,38 @@ function App() {
 
   //22400330 백예원 - edit 
   // 20261204 경빈 수정부분 id 기준으로 바꿈
-  const editTodo = (todoId, newText) => {
-    const inputText = newText.trim();
+  //22400330 백예원 - edit
+  // 수정할 Todo 선택
+  const editTodo = (todoId) => {
+    const selectedTodo = todos.find((todo) => todo.id === todoId);
 
-    if (inputText === '') {
+    if (!selectedTodo) {
       return;
     }
 
-    // const newList = todos.map((todo, id) => {
-    //   if (id === index) {
-    //     return { ...todo, text: inputText };
-    //   }
-    //   return todo;
-    // });
+    setSelectedEditTodo(selectedTodo);
+    setIsEditModalOpen(true);
+  };
+
+  // 수정된 Todo 저장
+  const saveEditTodo = (updatedData) => {
     setTodos((prevTodos) =>
       prevTodos.map((todo) =>
-        todo.id === todoId
-          ? { ...todo, text: inputText }
+        todo.id === selectedEditTodo.id
+          ? { ...todo, ...updatedData }
           : todo
       )
     );
-    //setTodos(newList);
+
+    setIsEditModalOpen(false);
+    setSelectedEditTodo(null);
   };
 
+  // 수정 모달 닫기
+  const closeEditModal = () => {
+    setIsEditModalOpen(false);
+    setSelectedEditTodo(null);
+  };
 
   //시간 비교 코드 
   const [isAddModalOpen, setIsAddModalOpen] =
@@ -228,6 +241,13 @@ function App() {
           isOpen={isModalOpen}
           onClose={closeTimeModal}
           onComplete={completeTodo}
+        />
+        <EditTodoModal
+          isOpen={isEditModalOpen}
+          onClose={closeEditModal}
+          onSave={saveEditTodo}
+          todo={selectedEditTodo}
+          categories={categories}
         />
         <AddTodoModal
           isOpen={isAddModalOpen}

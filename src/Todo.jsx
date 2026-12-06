@@ -76,29 +76,21 @@ function Todo({ id, todo, onToggle, onDelete, onEdit }) {
         )}
       </div>
 
-        <div className='buttons'>
-          <button type='button' onClick={() => onToggle(id)}>
-            {todo.completed ? 'Undo' : 'Complete'}
-          </button>
+      <div className='buttons'>
+        <button type='button' onClick={() => onToggle(id)}>
+          {todo.completed ? 'Undo' : 'Complete'}
+        </button>
 
-          <button type='button' onClick={() => onDelete(id)}>
-            Delete
-          </button>
-
-          {/* //22400330 백예원 */}
-          <button
-            type="button"
-            onClick={() => {
-              const newText = prompt(todo.text);
-
-              if (newText !== null && newText.trim() !== '') {
-                onEdit(id, newText.trim());
-              }
-            }}
-          >
-            Edit
-          </button>
-        </div>
+        <button type='button' onClick={() => onDelete(id)}>
+          Delete
+        </button>          {/* //22400330 백예원 */}
+        <button
+          type="button"
+          onClick={() => onEdit(id)}
+        >
+          Edit
+        </button>
+      </div>
     </li>
   );
 }
