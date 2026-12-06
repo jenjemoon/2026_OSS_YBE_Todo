@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { categoryColors } from './categoryColors';
 import './AddTodoModal.css';
 
 const MAX_ESTIMATED_MINUTES = 999;
 
-const categories = [
-  { name: '과제', color: '#4055ff' },
-  { name: '공부', color: '#8539f5' },
-  { name: '운동', color: '#12a34a' },
-  { name: '기타', color: '#898b92' },
-];
+const categories = ['과제', '공부', '운동', '기타'];
 
 function AddTodoModal({ isOpen, onClose, onAdd }) {
   const dialogRef = useRef(null);
@@ -175,10 +171,10 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
         <fieldset className="add-todo-modal__categories">
           <legend>카테고리</legend>
           <div className="add-todo-modal__category-grid">
-            {categories.map((item) => (
-              <label key={item.name} className="add-todo-modal__category" style={{ '--category-color': item.color }}>
-                <input type="radio" name="new-todo-category" value={item.name} checked={category === item.name} onChange={() => setCategory(item.name)} />
-                <span><i aria-hidden="true" />{item.name}</span>
+            {categories.map((name) => (
+              <label key={name} className="add-todo-modal__category" style={{ '--category-color': categoryColors.get(name) }}>
+                <input type="radio" name="new-todo-category" value={name} checked={category === name} onChange={() => setCategory(name)} />
+                <span><i aria-hidden="true" />{name}</span>
               </label>
             ))}
           </div>

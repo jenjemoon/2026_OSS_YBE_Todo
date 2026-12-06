@@ -389,8 +389,8 @@ footer p#copyright-text {
 .todo-category {
     padding: 6px 12px;
     border-radius: 20px;
-    background-color: #edf5e3;
-    color: #648344;
+    background-color: color-mix(in srgb, var(--category-color, #898b92) 12%, white);
+    color: color-mix(in srgb, var(--category-color, #898b92) 72%, black);
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;

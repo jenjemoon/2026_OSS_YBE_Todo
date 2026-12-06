@@ -1,4 +1,5 @@
 import React from 'react';
+import { categoryColors } from './categoryColors';
 import './App.css';
 
 function Todo({ id, todo, onToggle, onDelete, onEdit }) {
@@ -33,7 +34,7 @@ function Todo({ id, todo, onToggle, onDelete, onEdit }) {
         </p>
 
         {/* estimated시간 표시 */}
-        <span className="todo-category">{todo.category}</span>
+        <span className="todo-category" style={{ '--category-color': categoryColors.get(todo.category) }}>{todo.category}</span>
       </div>
 
       {/* 백예원 - 시간 비교 코드 */}
