@@ -72,7 +72,8 @@ function AddTodoModal({ isOpen, onClose, onAdd }) {
         headers: {'Content-Type' : 'application/json'},
         body : JSON.stringify({task: cleanTitle}),     
     });
-
+    if (!response.ok) throw new Error('Estimate request failed');
+    const { estimatedTime, reason } = await response.json();
      if (!Number.isInteger(estimatedTime) || estimatedTime < 1 || estimatedTime > 100) {
         setEstimateError('예상 시간이 1~100분 범위를 벗어났어요. 시간을 직접 입력해 주세요.');
         return;
