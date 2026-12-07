@@ -7,7 +7,7 @@ import Footer from '../component/Footer/Footer'
 import TimeInputModal from './TimeInputModal';
 import AddTodoModal from './AddTodoModal';
 import CategoryStats from './Categorystats';
-import EditTodoModal from './EditModal';
+import EditModal from './EditModal';
 
 // 20261204 경빈 todos초기화 부분 수정
 function App() {
@@ -242,7 +242,7 @@ function App() {
           onClose={closeTimeModal}
           onComplete={completeTodo}
         />
-        <EditTodoModal
+        <EditModal
           isOpen={isEditModalOpen}
           onClose={closeEditModal}
           onSave={saveEditTodo}

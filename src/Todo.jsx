@@ -66,8 +66,8 @@ function Todo({ id, todo, onToggle, onDelete, onEdit }) {
               <span className="time-label">시간 분석</span>
               <span className="time-value">
                 {errorRate === null ? '계산 불가' :
-                  timeStatus === 'over' ? `${errorRate.toFixed(1)}% 초과` :
-                    timeStatus === 'under' ? `${errorRate.toFixed(1)}% 단축` :
+                  timeStatus === 'over' ? `${Math.round(errorRate)}% 초과` :
+                    timeStatus === 'under' ? `${Math.round(errorRate)}% 단축` :
                       '동일'
                 }
               </span>
