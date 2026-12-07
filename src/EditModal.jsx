@@ -221,7 +221,7 @@ function EditTodoModal({ isOpen, onClose, onSave, todo, categories }) {
 
           {!estimatedValid && (
             <p className="add-todo-modal__error">
-              예상 시간은 1~100분 사이의 정수로 입력해 주세요.
+              예상 시간은 정수로 입력해 주세요.
             </p>
           )}
         </div>
@@ -246,7 +246,7 @@ function EditTodoModal({ isOpen, onClose, onSave, todo, categories }) {
 
     {!actualValid && (
       <p className="add-todo-modal__error">
-        실제 시간은 1 이상의 정수로 입력해 주세요.
+        실제 시간은 정수로 입력해 주세요.
       </p>
     )}
   </div>

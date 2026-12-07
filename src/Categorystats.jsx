@@ -54,7 +54,7 @@ function CategoryStats({ todos, categories }) {
                 <span>평균 오차</span>
                 <strong>
                   {stat.averageError > 0 ? '+' : ''}
-                  {stat.averageError.toFixed(1)}분
+                  {Math.round(stat.averageError)}분
                 </strong>
               </div>
 
