@@ -234,16 +234,12 @@ function App() {
           {/* 절약 시간 */}
           <section className="dashboard-card savings-card">
             <div className="card-heading">
-              <h2><span className="heading-icon">ϟ</span> 오늘의 시간 절약</h2>
+              <h2> 오늘의 시간 절약</h2>
               <span className="card-arrow">›</span>
             </div>
             <div className="saving-number">{formatMinutes(savedMinutes)}</div>
             <p className="saving-caption">예상 시간보다 절약한 시간</p>
-            <div className="saving-bars" aria-hidden="true">
-              {[25, 34, 42, 58, 76, 92].map((height, index) => (
-                <span key={index} style={{ height: `${height}%` }} />
-              ))}
-            </div>
+
           </section>
 
           {/* 카테고리별 시간 분석 */}
@@ -269,7 +265,7 @@ function App() {
           {/* 남은 할 일 */}
           <section className="dashboard-card remaining-card">
             <div className="card-heading">
-              <h2><span className="heading-icon">☷</span> 남은 할 일</h2>
+              <h2> 남은 할 일</h2>
               <span className="card-arrow">›</span>
             </div>
             {remainingTodos.length > 0 ? (
@@ -286,7 +282,7 @@ function App() {
                 ))}
               </ul>
             ) : (
-              <p className="empty-message">남은 할 일이 없습니다. 수고하셨습니다!</p>
+              <p className="empty-message">남은 할 일이 없습니다.</p>
             )}
             <p className="remaining-count">남은 할 일 {remainingTodos.length}개</p>
           </section>

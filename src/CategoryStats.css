@@ -51,3 +51,18 @@
   font-size: 12px;
   font-weight: 700;
 }
+
+
+/* 카테고리별 그래프 색상 */
+.stats-column:nth-child(1) .stats-bar {
+  background: #c4ab7d; 
+  /* 베이지 */
+}
+
+.stats-column:nth-child(2) .stats-bar {
+  background: #E98755;
+}
+
+.stats-column:nth-child(3) .stats-bar {
+  background: #D7EF82;
+}

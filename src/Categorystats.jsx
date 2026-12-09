@@ -21,7 +21,7 @@ function CategoryStats({ todos, categories }) {
   return (
     <section className="dashboard-card category-stats">
       <div className="card-heading">
-        <h2><span className="heading-icon">▥</span> 카테고리별 시간 분석</h2>
+        <h2><span className="heading-icon"></span> 카테고리별 시간 분석</h2>
         <span className="card-arrow">›</span>
       </div>
 
