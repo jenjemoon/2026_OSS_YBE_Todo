@@ -2,64 +2,49 @@ import React from 'react';
 import './CategoryStats.css';
 
 function CategoryStats({ todos, categories }) {
-
-  // 완료된 Todo만 통계에 사용
-  const completedTodos = todos.filter(
-    (todo) => todo.completed && todo.actualTime != null
-  );
-
-  // 카테고리별 통계 계산
+  // 완료된 할 일의 실제 소요 시간을 카테고리별로 합산
   const categoryStats = categories.map((category) => {
-    const categoryTodos = completedTodos.filter(
-      (todo) => todo.category === category
-    );
-
-    if (categoryTodos.length === 0) {
-      return null;
-    }
-
-    // 카테고리별 전체 오차 계산
-    const totalError = categoryTodos.reduce(
-      (sum, todo) => sum + (Number(todo.actualTime) - Number(todo.estimatedTime)), 0
+    const categoryTodos = todos.filter(
+      (todo) => todo.category === category && todo.completed && todo.actualTime != null
     );
 
     return {
       category,
-      averageError: totalError / categoryTodos.length
+      totalTime: categoryTodos.reduce(
+        (sum, todo) => sum + Number(todo.actualTime), 0
+      )
     };
-  }).filter((stat) => stat !== null);
+  }).filter((stat) => stat.totalTime > 0);
+
+  const totalTime = categoryStats.reduce((sum, stat) => sum + stat.totalTime, 0);
 
   return (
-    <section className="category-stats">
-      <h2>카테고리별 시간 분석</h2>
+    <section className="dashboard-card category-stats">
+      <div className="card-heading">
+        <h2><span className="heading-icon">▥</span> 카테고리별 시간 분석</h2>
+        <span className="card-arrow">›</span>
+      </div>
 
       {categoryStats.length === 0 ? (
-        <p className="stats-empty">
-          완료된 할 일이 아직 없습니다.
-        </p>
+        <p className="stats-empty">완료한 할 일의 시간이 쌓이면 분석 결과가 표시됩니다.</p>
       ) : (
-        <div className="stats-list">
-          {categoryStats.map((stat) => (
-            <div
-              className={`stats-card ${
-                stat.averageError > 0 ? 'over' :
-                  stat.averageError < 0 ? 'under' : 'same'
-              }`}
-              key={stat.category}
-            >
-
-              <h3>{stat.category}</h3>
-
-              <div className="stats-error">
-                <span>평균 오차</span>
-                <strong>
-                  {stat.averageError > 0 ? '+' : ''}
-                  {Math.round(stat.averageError)}분
-                </strong>
+        <div className="stats-chart">
+          {categoryStats.map((stat) => {
+            const percentage = Math.round((stat.totalTime / totalTime) * 100);
+            return (
+              <div className="stats-column" key={stat.category}>
+                <div className="stats-bar-area">
+                  <span
+                    className="stats-bar"
+                    style={{ height: `${Math.max(12, percentage)}%` }}
+                    title={`${stat.totalTime}분`}
+                  />
+                </div>
+                <strong>{stat.category}</strong>
+                <span>{percentage}%</span>
               </div>
-
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </section>
