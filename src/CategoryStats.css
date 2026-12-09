@@ -1,85 +1,68 @@
-/* 카테고리별 통계 전체 영역 */
+/* 카테고리별 시간 분석 카드 */
 .category-stats {
-    width: 100%;
-    max-width: 600px;
-    margin: 20px auto;
-    padding: 18px;
-    box-sizing: border-box;
-    background-color: white;
-    border: 1px solid #e9ebe5;
-    border-radius: 22px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+  min-height: 190px;
 }
 
-.category-stats h2 {
-    margin: 0 0 14px;
-    color: #252b32;
-    font-size: 18px;
-    font-weight: 700;
+.stats-chart {
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  gap: 14px;
+  height: 120px;
+  padding: 0 8px;
+  border-bottom: 1px solid #eceef2;
 }
 
-/* 통계 카드 목록 */
-.stats-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+.stats-column {
+  display: flex;
+  flex: 1;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 5px;
+  color: #555b66;
+  font-size: 11px;
 }
 
-/* 카테고리별 개별 카드 */
-.stats-card {
-    min-width: 0;
-    padding: 12px;
-    border-radius: 14px;
+.stats-bar-area {
+  display: flex;
+  width: 100%;
+  height: 76px;
+  align-items: end;
+  justify-content: center;
 }
 
-.stats-card h3 {
-    margin: 0 0 12px;
-    color: #648344;
-    font-size: 14px;
+.stats-bar {
+  display: block;
+  width: min(42px, 65%);
+  min-height: 8px;
+  border-radius: 8px 8px 2px 2px;
+  background: #d9dce3;
 }
 
-/* 평균 오차 */
-.stats-error {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+.stats-column strong {
+  font-size: 11px;
+  font-weight: 600;
 }
 
-.stats-error span {
-    color: #858b82;
-    font-size: 11px;
+.stats-column > span {
+  color: #737985;
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.stats-error strong {
-    color: #252b32;
-    font-size: 16px;
+
+/* 카테고리별 그래프 색상 */
+.stats-column:nth-child(1) .stats-bar {
+  background: #c4ab7d; 
+  /* 베이지 */
 }
 
-/* 평균 오차에 따른 카테고리 배경색 */
-.stats-card.over {
-    background-color: #feecec;
+.stats-column:nth-child(2) .stats-bar {
+  background: #E98755;
 }
 
-.stats-card.under {
-    background-color: #e8f0ff;
-}
-
-.stats-card.same {
-    background-color: #edf5e3;
-}
-
-/* 완료된 Todo가 없을 때 */
-.stats-empty {
-    margin: 0;
-    padding: 20px 0;
-    color: #858b82;
-    font-size: 14px;
-    text-align: center;
-}
-
-/* 모바일 대응 */
-@media (max-width: 450px) {
-    .stats-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+.stats-column:nth-child(3) .stats-bar {
+  background: #D7EF82;
 }

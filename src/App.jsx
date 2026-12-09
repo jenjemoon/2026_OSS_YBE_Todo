@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import './App.css';
 import Todo from './Todo';
-import TodoForm from './TodoForm';
 import Header from '../component/Header/Header'
 import Footer from '../component/Footer/Footer'
 import TimeInputModal from './TimeInputModal';
 import AddTodoModal from './AddTodoModal';
 import CategoryStats from './Categorystats';
+import EditModal from './EditModal';
 
 // 20261204 경빈 todos초기화 부분 수정
 function App() {
@@ -39,6 +39,9 @@ function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTodoId, setSelectedTodoId] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('전체');
+  // 백예원 - Todo 수정 모달
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedEditTodo, setSelectedEditTodo] = useState(null);
 
   useEffect(() => {
     localStorage.setItem("todos", JSON.stringify(todos));
@@ -137,97 +140,176 @@ function App() {
 
   //22400330 백예원 - edit 
   // 20261204 경빈 수정부분 id 기준으로 바꿈
-  const editTodo = (todoId, newText) => {
-    const inputText = newText.trim();
+  //22400330 백예원 - edit
+  // 수정할 Todo 선택
+  const editTodo = (todoId) => {
+    const selectedTodo = todos.find((todo) => todo.id === todoId);
 
-    if (inputText === '') {
+    if (!selectedTodo) {
       return;
     }
 
-    // const newList = todos.map((todo, id) => {
-    //   if (id === index) {
-    //     return { ...todo, text: inputText };
-    //   }
-    //   return todo;
-    // });
+    setSelectedEditTodo(selectedTodo);
+    setIsEditModalOpen(true);
+  };
+
+  // 수정된 Todo 저장
+  const saveEditTodo = (updatedData) => {
     setTodos((prevTodos) =>
       prevTodos.map((todo) =>
-        todo.id === todoId
-          ? { ...todo, text: inputText }
+        todo.id === selectedEditTodo.id
+          ? { ...todo, ...updatedData }
           : todo
       )
     );
-    //setTodos(newList);
+
+    setIsEditModalOpen(false);
+    setSelectedEditTodo(null);
   };
 
+  // 수정 모달 닫기
+  const closeEditModal = () => {
+    setIsEditModalOpen(false);
+    setSelectedEditTodo(null);
+  };
 
-  //시간 비교 코드 
-  const [isAddModalOpen, setIsAddModalOpen] =
-    useState(false);
+  // 새 할 일 모달 표시
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  // 선택한 카테고리에 해당하는 Todo만 필터링
+  // 상단 카테고리에서 선택한 항목만 표시
   const filteredTodos = selectedCategory === '전체'
     ? todos
     : todos.filter((todo) => todo.category === selectedCategory);
 
-  // 예상 시간과 실제 시간의 오차 및 오차율 계산
-  const calculateTimeError = (todo) => {
-    if (!todo.completed || todo.actualTime === null) {
-      return null;
-    }
+  const completedTodos = todos.filter((todo) => todo.completed);
+  const remainingTodos = filteredTodos.filter((todo) => !todo.completed);
+  const completionRate = todos.length === 0
+    ? 0
+    : Math.round((completedTodos.length / todos.length) * 100);
 
-    const error = todo.actualTime - todo.estimatedTime;
-    const errorRate = Math.abs(error) / todo.estimatedTime * 100;
+  // 예상 시간보다 실제 시간이 짧았던 만큼을 절약 시간으로 계산
+  const savedMinutes = completedTodos.reduce((sum, todo) => {
+    if (todo.actualTime == null) return sum;
+    return sum + Math.max(0, Number(todo.estimatedTime) - Number(todo.actualTime));
+  }, 0);
 
-    return {
-      error,
-      errorRate: errorRate.toFixed(1)
-    };
+  // 현재 진행 중인 할 일은 아직 완료하지 않은 첫 번째 항목으로 표시
+  const currentTodo = remainingTodos[0];
+
+  // 시간을 읽기 쉬운 시:분 형태로 변환
+  const formatMinutes = (minutes) => {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
   };
 
   return (
     <div id='main-container'>
-
       <Header
         todos={todos}
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
       />
-      <main>
-        <div id='todo-container'>
-          <h2 id='todo-list-header'>Today TODO List</h2>
-          <button type='button' onClick={() =>
-            setIsAddModalOpen(true)}>
-            새 할 일
+
+      <main className="dashboard">
+        <div className="dashboard-grid">
+          {/* 진행 중인 할 일 */}
+          <section className="dashboard-card current-card">
+            <div className="card-heading">
+              <h2><span className="heading-icon">◷</span> 진행 중인 할 일</h2>
+              <span className="card-arrow">›</span>
+            </div>
+            {currentTodo ? (
+              <div className="current-content">
+                <p className="current-title">{currentTodo.text}</p>
+                <div className="current-time">{currentTodo.estimatedTime}분 <span>예상</span></div>
+                <div className="progress-track"><span /></div>
+                <span className="current-category">{currentTodo.category}</span>
+              </div>
+            ) : (
+              <p className="empty-message">진행 중인 할 일이 없습니다.</p>
+            )}
+          </section>
+
+          {/* 절약 시간 */}
+          <section className="dashboard-card savings-card">
+            <div className="card-heading">
+              <h2> 오늘의 시간 절약</h2>
+              <span className="card-arrow">›</span>
+            </div>
+            <div className="saving-number">{formatMinutes(savedMinutes)}</div>
+            <p className="saving-caption">예상 시간보다 절약한 시간</p>
+
+          </section>
+
+          {/* 카테고리별 시간 분석 */}
+          <CategoryStats todos={todos} categories={categories} />
+
+          {/* 완료 현황 */}
+          <section className="dashboard-card completion-card">
+            <div className="card-heading">
+              <h2><span className="heading-icon">✓</span> 완료한 할 일</h2>
+              <span className="card-arrow">›</span>
+            </div>
+            <div className="completion-content">
+              <div className="completion-ring" style={{ '--completion': `${completionRate}%` }}>
+                <strong>{completionRate}%</strong>
+              </div>
+              <div className="completion-legend">
+                <p><i className="legend-completed" /> 완료 <strong>{completedTodos.length}개</strong></p>
+                <p><i className="legend-remaining" /> 남은 <strong>{todos.length - completedTodos.length}개</strong></p>
+              </div>
+            </div>
+          </section>
+
+          {/* 남은 할 일 */}
+          <section className="dashboard-card remaining-card">
+            <div className="card-heading">
+              <h2> 남은 할 일</h2>
+              <span className="card-arrow">›</span>
+            </div>
+            {remainingTodos.length > 0 ? (
+              <ul id="todo-list">
+                {remainingTodos.map((todo) => (
+                  <Todo
+                    key={todo.id}
+                    id={todo.id}
+                    todo={todo}
+                    onDelete={deleteTodo}
+                    onToggle={toggleTodo}
+                    onEdit={editTodo}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="empty-message">남은 할 일이 없습니다.</p>
+            )}
+            <p className="remaining-count">남은 할 일 {remainingTodos.length}개</p>
+          </section>
+
+          {/* 새 할 일 추가 */}
+          <button
+            type="button"
+            className="dashboard-card add-card"
+            onClick={() => setIsAddModalOpen(true)}
+          >
+            <span className="add-plus">+</span>
+            <strong>새 할 일 추가</strong>
+            <span>오늘도 화이팅해요!</span>
           </button>
-          <TodoForm
-            categories={categories}
-            addTodo={addTodo}
-          />
         </div>
 
-        <CategoryStats
-          todos={todos}
-          categories={categories}
-        />
-
-
-        <ul id='todo-list'>
-          {filteredTodos.map((todo) => (
-            <Todo
-              key={todo.id}
-              id={todo.id}
-              todo={todo}
-              onDelete={deleteTodo}
-              onToggle={toggleTodo}
-              onEdit={editTodo}
-            />
-          ))}
-        </ul>
         <TimeInputModal
           isOpen={isModalOpen}
           onClose={closeTimeModal}
           onComplete={completeTodo}
+        />
+        <EditModal
+          isOpen={isEditModalOpen}
+          onClose={closeEditModal}
+          onSave={saveEditTodo}
+          todo={selectedEditTodo}
+          categories={categories}
         />
         <AddTodoModal
           isOpen={isAddModalOpen}

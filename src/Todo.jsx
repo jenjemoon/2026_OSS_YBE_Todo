@@ -66,8 +66,8 @@ function Todo({ id, todo, onToggle, onDelete, onEdit }) {
               <span className="time-label">시간 분석</span>
               <span className="time-value">
                 {errorRate === null ? '계산 불가' :
-                  timeStatus === 'over' ? `${errorRate.toFixed(1)}% 초과` :
-                    timeStatus === 'under' ? `${errorRate.toFixed(1)}% 단축` :
+                  timeStatus === 'over' ? `${Math.round(errorRate)}% 초과` :
+                    timeStatus === 'under' ? `${Math.round(errorRate)}% 단축` :
                       '동일'
                 }
               </span>
@@ -76,29 +76,21 @@ function Todo({ id, todo, onToggle, onDelete, onEdit }) {
         )}
       </div>
 
-        <div className='buttons'>
-          <button type='button' onClick={() => onToggle(id)}>
-            {todo.completed ? 'Undo' : 'Complete'}
-          </button>
+      <div className='buttons'>
+        <button type='button' onClick={() => onToggle(id)}>
+          {todo.completed ? 'Undo' : 'Complete'}
+        </button>
 
-          <button type='button' onClick={() => onDelete(id)}>
-            Delete
-          </button>
-
-          {/* //22400330 백예원 */}
-          <button
-            type="button"
-            onClick={() => {
-              const newText = prompt(todo.text);
-
-              if (newText !== null && newText.trim() !== '') {
-                onEdit(id, newText.trim());
-              }
-            }}
-          >
-            Edit
-          </button>
-        </div>
+        <button type='button' onClick={() => onDelete(id)}>
+          Delete
+        </button>          {/* //22400330 백예원 */}
+        <button
+          type="button"
+          onClick={() => onEdit(id)}
+        >
+          Edit
+        </button>
+      </div>
     </li>
   );
 }
