@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import './App.css';
 import Todo from './Todo';
+import { categoryColors } from './categoryColors';
 import Header from '../component/Header/Header'
 import Footer from '../component/Footer/Footer'
 import TimeInputModal from './TimeInputModal';
 import AddTodoModal from './AddTodoModal';
 import CategoryStats from './Categorystats';
-import EditModal from './EditModal';
 import TimeComparison from './Timecomparison';
 
 // 20261204 경빈 todos초기화 부분 수정
@@ -23,6 +23,7 @@ function App() {
     return parsedTodos.map((todo) => ({
       ...todo,
       id: todo.id ?? crypto.randomUUID(),
+      category: todo.category === '일반' ? '기타' : todo.category,
     }));
   });
 
@@ -32,7 +33,7 @@ function App() {
   // const [error, setError] = useState('');
 
 
-  const categories = ['일반', '과제', '공부', '운동', '기타'];
+  const categories = [...categoryColors.keys()];
   //카테고리 단순화 - 사용자의 추가 / 수정 불가 
 
 
@@ -308,18 +309,13 @@ function App() {
           isOpen={isModalOpen}
           onClose={closeTimeModal}
           onComplete={completeTodo}
-        />
-        <EditModal
-          isOpen={isEditModalOpen}
-          onClose={closeEditModal}
-          onSave={saveEditTodo}
-          todo={selectedEditTodo}
-          categories={categories}
+          todo={todos.find((todo) => todo.id === selectedTodoId)}
         />
         <AddTodoModal
-          isOpen={isAddModalOpen}
-          onAdd={addTodo}
-          onClose={() => setIsAddModalOpen(false)}
+          isOpen={isAddModalOpen || isEditModalOpen}
+          onAdd={isEditModalOpen ? saveEditTodo : addTodo}
+          onClose={isEditModalOpen ? closeEditModal : () => setIsAddModalOpen(false)}
+          editingTodo={selectedEditTodo}
         />
       </main>
       <Footer />

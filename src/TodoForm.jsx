@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 function TodoForm({ categories, addTodo, addnewCategory }) {
     const [inputText, setInputText] = useState('');
-    const [category, setCategory] = useState('일반');
+    const [category, setCategory] = useState('기타');
     const [estimatedTime, setEstimatedTime] = useState('');
     const [error, setError] = useState('');
 

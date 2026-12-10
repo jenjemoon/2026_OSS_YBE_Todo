@@ -597,8 +597,8 @@ footer {
 }
 
 .todo-category {
-  background: #F0F2E9;
-  color: #646B57;
+  background: color-mix(in srgb, var(--category-color, #898b92) 12%, white);
+  color: color-mix(in srgb, var(--category-color, #898b92) 72%, black);
 }
 
 .time-box {
