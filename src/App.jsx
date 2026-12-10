@@ -7,6 +7,7 @@ import TimeInputModal from './TimeInputModal';
 import AddTodoModal from './AddTodoModal';
 import CategoryStats from './Categorystats';
 import EditModal from './EditModal';
+import TimeComparison from './Timecomparison';
 
 // 20261204 경빈 todos초기화 부분 수정
 function App() {
@@ -187,11 +188,13 @@ function App() {
     ? 0
     : Math.round((completedTodos.length / todos.length) * 100);
 
-  // 예상 시간보다 실제 시간이 짧았던 만큼을 절약 시간으로 계산
-  const savedMinutes = completedTodos.reduce((sum, todo) => {
-    if (todo.actualTime == null) return sum;
-    return sum + Math.max(0, Number(todo.estimatedTime) - Number(todo.actualTime));
-  }, 0);
+  // 완료된 할 일 중 실제 시간이 기록된 항목의 총 시간을 계산
+  const trackedCompletedTodos = completedTodos.filter(
+    (todo) => todo.actualTime != null && Number.isFinite(Number(todo.actualTime))
+  );
+  const totalActualMinutes = trackedCompletedTodos.reduce(
+    (sum, todo) => sum + Number(todo.actualTime), 0
+  );
 
   // 현재 진행 중인 할 일은 아직 완료하지 않은 첫 번째 항목으로 표시
   const currentTodo = remainingTodos[0];
@@ -231,19 +234,22 @@ function App() {
             )}
           </section>
 
-          {/* 절약 시간 */}
+          {/* 전체 실제 소요 시간 */}
           <section className="dashboard-card savings-card">
             <div className="card-heading">
-              <h2> 오늘의 시간 절약</h2>
-              <span className="card-arrow">›</span>
+              <h2>전체 실제 소요 시간</h2>
             </div>
-            <div className="saving-number">{formatMinutes(savedMinutes)}</div>
-            <p className="saving-caption">예상 시간보다 절약한 시간</p>
-
+            <div className="saving-number">{formatMinutes(totalActualMinutes)}</div>
+            <p className="saving-caption">
+              실제 시간이 기록된 완료 할 일 {trackedCompletedTodos.length}개 기준
+            </p>
           </section>
 
           {/* 카테고리별 시간 분석 */}
           <CategoryStats todos={todos} categories={categories} />
+
+          {/* 예상 시간과 실제 시간 비교 */}
+          <TimeComparison todos={todos} />
 
           {/* 완료 현황 */}
           <section className="dashboard-card completion-card">

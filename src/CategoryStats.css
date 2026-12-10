@@ -1,68 +1,84 @@
-/* 카테고리별 시간 분석 카드 */
+/* 카테고리별 실제 소요 시간 분석 */
 .category-stats {
-  min-height: 190px;
+  min-width: 0;
+  background: #fff;
 }
 
-.stats-chart {
-  display: flex;
-  align-items: end;
-  justify-content: space-around;
-  gap: 14px;
-  height: 120px;
-  padding: 0 8px;
-  border-bottom: 1px solid #eceef2;
-}
-
-.stats-column {
-  display: flex;
-  flex: 1;
-  height: 100%;
-  flex-direction: column;
-  align-items: center;
-  justify-content: end;
-  gap: 5px;
-  color: #555b66;
-  font-size: 11px;
-}
-
-.stats-bar-area {
-  display: flex;
-  width: 100%;
-  height: 76px;
-  align-items: end;
-  justify-content: center;
-}
-
-.stats-bar {
-  display: block;
-  width: min(42px, 65%);
-  min-height: 8px;
-  border-radius: 8px 8px 2px 2px;
-  background: #d9dce3;
-}
-
-.stats-column strong {
-  font-size: 11px;
+.category-total {
+  color: var(--sub-text-color);
+  font-size: 12px;
   font-weight: 600;
 }
 
-.stats-column > span {
-  color: #737985;
+.stats-list {
+  display: grid;
+  gap: 17px;
+  padding: 4px 0;
+}
+
+.stats-row {
+  display: grid;
+  gap: 8px;
+}
+
+.stats-row-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-color);
   font-size: 12px;
+}
+
+.stats-category-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.stats-row-heading strong {
+  min-width: 34px;
+  font-weight: 650;
+}
+
+.stats-time {
+  margin-left: auto;
   font-weight: 700;
 }
 
-
-/* 카테고리별 그래프 색상 */
-.stats-column:nth-child(1) .stats-bar {
-  background: #c4ab7d; 
-  /* 베이지 */
+.stats-percentage {
+  width: 38px;
+  color: var(--sub-text-color);
+  text-align: right;
 }
 
-.stats-column:nth-child(2) .stats-bar {
-  background: #E98755;
+.stats-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #f0f1ec;
 }
 
-.stats-column:nth-child(3) .stats-bar {
-  background: #D7EF82;
+.stats-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width .25s ease;
+}
+
+.category-color-0,
+.category-fill-0 { background: var(--black-color); }
+.category-color-1,
+.category-fill-1 { background: var(--orange-color); }
+.category-color-2,
+.category-fill-2 { background: #b7d66b; }
+.category-color-3,
+.category-fill-3 { background: #aeb3a5; }
+
+.stats-empty {
+  padding: 24px 4px;
+  color: var(--sub-text-color);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
 }
