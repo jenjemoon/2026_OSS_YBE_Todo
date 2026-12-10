@@ -90,6 +90,32 @@
   font-weight: 400;
 }
 
+.add-todo-modal__subcategory {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #4d5c40;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.add-todo-modal .add-todo-modal__subcategory-chip {
+  padding: 6px 12px;
+  border: 1px solid #cad5b8;
+  border-radius: 999px;
+  background: #f7f9f3;
+  color: #3f532f;
+  font: inherit;
+  cursor: pointer;
+}
+
+.add-todo-modal .add-todo-modal__subcategory-chip:hover,
+.add-todo-modal .add-todo-modal__subcategory-chip[aria-pressed="true"] {
+  border-color: #849c63;
+  background: #e5efda;
+}
+
 .add-todo-modal__categories {
   min-width: 0;
   border: 0;
