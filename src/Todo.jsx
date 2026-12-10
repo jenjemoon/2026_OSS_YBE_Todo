@@ -34,7 +34,9 @@ function Todo({ id, todo, onToggle, onDelete, onEdit }) {
         </p>
 
         {/* estimated시간 표시 */}
-        <span className="todo-category" style={{ '--category-color': categoryColors.get(todo.category) }}>{todo.category}</span>
+        <span className="todo-category" style={{ '--category-color': categoryColors.get(todo.category) }}>{todo.category === '기타' && todo.subcategory
+  ? `기타 · ${todo.subcategory}`
+  : todo.category}</span>
       </div>
 
       {/* 백예원 - 시간 비교 코드 */}

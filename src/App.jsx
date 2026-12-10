@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import './App.css';
 import Todo from './Todo';
+import { categoryColors } from './categoryColors';
 import Header from '../component/Header/Header'
 import Footer from '../component/Footer/Footer'
 import TimeInputModal from './TimeInputModal';
@@ -22,6 +23,7 @@ function App() {
     return parsedTodos.map((todo) => ({
       ...todo,
       id: todo.id ?? crypto.randomUUID(),
+      category: todo.category === '일반' ? '기타' : todo.category,
     }));
   });
 
@@ -31,7 +33,7 @@ function App() {
   // const [error, setError] = useState('');
 
 
-  const categories = ['일반', '과제', '공부', '운동', '기타'];
+  const categories = [...categoryColors.keys()];
   //카테고리 단순화 - 사용자의 추가 / 수정 불가 
 
 

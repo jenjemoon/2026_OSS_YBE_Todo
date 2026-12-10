@@ -35,6 +35,10 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
   const timeValid = minutes.trim() !== '' && Number.isInteger(time) && time >= 1 && time <= MAX_ESTIMATED_MINUTES;
   const canSubmit = titleValid && timeValid;
 
+  const [subcategory, setSubcategory] = useState('');
+  const [subcategorySuggestion, setSubcategorySuggestion] = useState('');
+  const subcategoryOption = subcategorySuggestion || subcategory;
+  const categoryEditedRef = useRef(false);
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!isOpen) {
@@ -45,6 +49,9 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
       setTitle(editingTodo.text ?? '');
       setCategory(editingTodo.category || '기타');
       setMinutes(String(editingTodo.estimatedTime ?? 30));
+      setSubcategory(editingTodo.subcategory ?? '');
+      setSubcategorySuggestion(editingTodo.subcategory ?? '');
+      categoryEditedRef.current = true;
       minutesEditedRef.current = true;
     }
     const opener = document.activeElement;
@@ -76,6 +83,9 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
     setCategory('기타');
     setMinutes('30');
     setTitleTouched(false);
+    setSubcategory('');
+    setSubcategorySuggestion('');
+    categoryEditedRef.current = false;
     onClose();
   };
 
@@ -107,12 +117,14 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
     if (!response.ok) {
       const { error, status } = await response.json().catch(() => ({}));
       if (estimateRequestRef.current === controller) {
-        const detail = status ? ` (Gemini HTTP ${status})` : '';
+        const detail = status && status !== 503 ? ` (Gemini HTTP ${status})` : '';
         setEstimateError(error ? `${error}${detail}` : 'AI 예상 시간을 가져오지 못했어요. 시간을 직접 입력해 주세요.');
       }
       return;
     }
-    const { estimatedTime, reason } = await response.json();
+    const { estimatedTime, reason, category: suggestedCategory,
+            subcategory: suggestedSubcategory,
+    } = await response.json();
     if(estimateRequestRef.current !== controller) return;
      if (!Number.isInteger(estimatedTime) || estimatedTime < 1 || estimatedTime > MAX_ESTIMATED_MINUTES) {
         setEstimateError(`예상 시간이 1~${MAX_ESTIMATED_MINUTES}분 범위를 벗어났어요. 시간을 직접 입력해 주세요.`);
@@ -121,6 +133,11 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
       setSuggestedMinutes(estimatedTime);
       if (!minutesEditedRef.current) {
           setMinutes(String(estimatedTime));
+      }
+      if (!categoryEditedRef.current && categories.includes(suggestedCategory)) {
+        setCategory(suggestedCategory);
+        const nextSubcategory = suggestedCategory === '기타' ? suggestedSubcategory?.trim() ?? '' : '';
+        setSubcategorySuggestion(nextSubcategory);
       }
     setEstimateReason(typeof reason === 'string' ? reason : '');
   }catch {
@@ -140,7 +157,8 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
     event.preventDefault();
     setTitleTouched(true);
     if (!canSubmit) return;
-    onAdd({ text: cleanTitle, category, estimatedTime: time });
+    onAdd({ text: cleanTitle, category,subcategory:category ==='기타' ? subcategory.trim() : '',
+       estimatedTime: time });
     close();
   };
 
@@ -150,12 +168,7 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
       className="add-todo-modal"
       aria-labelledby="add-todo-title"
       onCancel={(event) => { event.preventDefault(); close(); }}
-      onClick={(event) => {
-        if (event.target !== event.currentTarget) return;
-        const rect = event.currentTarget.getBoundingClientRect();
-        if (event.clientX < rect.left || event.clientX > rect.right ||
-            event.clientY < rect.top || event.clientY > rect.bottom) close();
-      }}
+      
     >
       <header className="add-todo-modal__header">
         <h2 id="add-todo-title">{isEditing ? '할 일 수정' : '새 할 일'}</h2>
@@ -168,9 +181,20 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
           <input
             ref={titleRef} id="new-todo-text" className="add-todo-modal__title"
             value={title} placeholder="할 일을 입력하세요" maxLength={50}
-            onChange={(event) => { clearEstimate();setTitle(event.target.value); setTitleTouched(false); }}
+            onChange={(event) => {
+              clearEstimate();
+              const nextTitle = event.target.value;
+              if (nextTitle.trim() !== cleanTitle) {
+                lastAutoEstimateTitleRef.current = '';
+                if (!categoryEditedRef.current) {
+                  setSubcategory('');
+                  setSubcategorySuggestion('');
+                }
+              }
+              setTitle(nextTitle);
+              setTitleTouched(false);
+            }}
             onBlur={() => {
-              setTitleTouched(true);
               
               if(
                 !titleValid ||
@@ -193,13 +217,38 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
           <div className="add-todo-modal__category-grid">
             {categoryOptions.map((name) => (
               <label key={name} className="add-todo-modal__category" style={{ '--category-color': categoryColors.get(name) }}>
-                <input type="radio" name="new-todo-category" value={name} checked={category === name} onChange={() => setCategory(name)} />
+                <input type="radio" name="new-todo-category" value={name} checked={category === name} 
+                  onChange={() => {categoryEditedRef.current = true;
+                                   setCategory(name);
+                                  if (name !== '기타') {
+                                    setSubcategory('');
+                                    setSubcategorySuggestion('');
+                                  }
+                  }
+                                                                                 
+                }/>
                 <span><i aria-hidden="true" />{name}</span>
               </label>
             ))}
           </div>
         </fieldset>
-
+        {category === '기타' && subcategoryOption && (
+          <div className="add-todo-modal__subcategory">
+            <span>소분류</span>
+            <button
+              type="button"
+              className="add-todo-modal__subcategory-chip"
+              aria-pressed={subcategory === subcategoryOption}
+              onClick={() => {
+                categoryEditedRef.current = true;
+                setSubcategory(subcategory === subcategoryOption ? '' : subcategoryOption);
+              }}
+            >
+              {subcategoryOption}
+              <span aria-hidden="true">{subcategory === subcategoryOption ? ' ✓' : ' +'}</span>
+            </button>
+          </div>
+        )}
         <div className="add-todo-modal__field">
           <label htmlFor="new-todo-minutes">예상 시간</label>
           

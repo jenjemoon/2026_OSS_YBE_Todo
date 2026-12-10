@@ -1,5 +1,6 @@
 import React from 'react'
 import './Header.css'
+import { categoryColors } from '../../src/categoryColors'
 
 function Header({ todos = [], selectedCategory, onSelectCategory }) {
 
@@ -13,7 +14,7 @@ function Header({ todos = [], selectedCategory, onSelectCategory }) {
   });
 
   // 고정 카테고리
-  const categories = ['일반', '과제', '공부', '운동', '기타'];
+  const categories = [...categoryColors.keys()];
 
   const totalCount = todos.length;
 

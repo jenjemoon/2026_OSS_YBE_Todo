@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import './AddTodoModal.css';
 
 const categoryColors = {
-  '일반': '#898b92',
   '과제': '#4055ff',
   '공부': '#8539f5',
   '운동': '#12a34a',
