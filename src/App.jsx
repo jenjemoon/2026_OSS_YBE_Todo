@@ -295,7 +295,6 @@ function App() {
           >
             <span className="add-plus">+</span>
             <strong>새 할 일 추가</strong>
-            <span>오늘도 화이팅해요!</span>
           </button>
         </div>
 
