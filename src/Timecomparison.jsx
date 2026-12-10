@@ -1,5 +1,5 @@
 import React from 'react';
-import './TimeComparison.css';
+import './Timecomparison.css';
 
 function TimeComparison({ todos }) {
   // 실제 소요 시간이 기록된 완료 항목만 비교합니다.
