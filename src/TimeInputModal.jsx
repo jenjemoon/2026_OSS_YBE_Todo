@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import './TimeInputModal.css';
-import { categoryColors } from './categoryColors';
 function TimeInputModal({ isOpen, onClose, onComplete, todo }) {
   const [actualTime, setActualTime] = useState('');
 

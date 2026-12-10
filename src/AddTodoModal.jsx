@@ -4,9 +4,9 @@ import './AddTodoModal.css';
 
 const MAX_ESTIMATED_MINUTES = 999;
 
-const categories = ['과제', '공부', '운동', '기타'];
+const categories = [...categoryColors.keys()];
 
-function AddTodoModal({ isOpen, onClose, onAdd ,editingTodo }) {
+function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
   const isEditing = Boolean(editingTodo);
   const originalCategory = editingTodo?.category;
   const categoryOptions = 
@@ -41,7 +41,7 @@ function AddTodoModal({ isOpen, onClose, onAdd ,editingTodo }) {
       if (dialog.open) dialog.close();
       return;
     }
-    if(editingTodo){
+    if (editingTodo) {
       setTitle(editingTodo.text ?? '');
       setCategory(editingTodo.category || '기타');
       setMinutes(String(editingTodo.estimatedTime ?? 30));
@@ -100,11 +100,18 @@ function AddTodoModal({ isOpen, onClose, onAdd ,editingTodo }) {
     try{
       const response = await fetch('/api/estimate', {
         method: 'POST',
-        signal:controller.signal,
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
         headers: {'Content-Type' : 'application/json'},
         body : JSON.stringify({task: cleanTitle}),     
     });
-    if (!response.ok) throw new Error('Estimate request failed');
+    if (!response.ok) {
+      const { error, status } = await response.json().catch(() => ({}));
+      if (estimateRequestRef.current === controller) {
+        const detail = status ? ` (Gemini HTTP ${status})` : '';
+        setEstimateError(error ? `${error}${detail}` : 'AI 예상 시간을 가져오지 못했어요. 시간을 직접 입력해 주세요.');
+      }
+      return;
+    }
     const { estimatedTime, reason } = await response.json();
     if(estimateRequestRef.current !== controller) return;
      if (!Number.isInteger(estimatedTime) || estimatedTime < 1 || estimatedTime > MAX_ESTIMATED_MINUTES) {
@@ -115,7 +122,7 @@ function AddTodoModal({ isOpen, onClose, onAdd ,editingTodo }) {
       if (!minutesEditedRef.current) {
           setMinutes(String(estimatedTime));
       }
-    setEstimateReason(reason);
+    setEstimateReason(typeof reason === 'string' ? reason : '');
   }catch {
     if (estimateRequestRef.current !== controller) return;
     setEstimateError('AI 예상 시간을 가져오지 못했어요. 시간을 직접 입력해주세요.');
@@ -152,7 +159,7 @@ function AddTodoModal({ isOpen, onClose, onAdd ,editingTodo }) {
     >
       <header className="add-todo-modal__header">
         <h2 id="add-todo-title">{isEditing ? '할 일 수정' : '새 할 일'}</h2>
-        <button type="button" className="add-todo-modal__close" aria-label="새 할 일 창 닫기" onClick={close}>×</button>
+        <button type="button" className="add-todo-modal__close" aria-label="할 일 창 닫기" onClick={close}>×</button>
       </header>
 
       <form className="add-todo-modal__form" onSubmit={submit} noValidate>
@@ -167,6 +174,7 @@ function AddTodoModal({ isOpen, onClose, onAdd ,editingTodo }) {
               
               if(
                 !titleValid ||
+                (isEditing && cleanTitle === editingTodo.text?.trim()) ||
                 estimateRequestRef.current ||
                 lastAutoEstimateTitleRef.current === cleanTitle
               ) return;
