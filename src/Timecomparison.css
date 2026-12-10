@@ -1,0 +1,133 @@
+.time-comparison-card {
+  min-width: 0;
+  background: #fff;
+}
+
+.comparison-count {
+  color: var(--sub-text-color);
+  font-size: 12px;
+}
+
+.comparison-legend {
+  display: flex;
+  gap: 16px;
+  margin: -4px 0 16px;
+  color: var(--sub-text-color);
+  font-size: 11px;
+}
+
+.comparison-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.comparison-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.expected-dot,
+.expected-bar {
+  background: #d9ddcf;
+}
+
+.actual-dot,
+.actual-bar {
+  background: var(--orange-color);
+}
+
+.comparison-list {
+  display: grid;
+  gap: 17px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.comparison-item {
+  min-width: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #eff0eb;
+}
+
+.comparison-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.comparison-item-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.comparison-item-heading strong {
+  overflow: hidden;
+  color: var(--text-color);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comparison-difference {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.comparison-difference.over {
+  color: #d66f4d;
+}
+
+.comparison-difference.under {
+  color: #718d38;
+}
+
+.comparison-difference.same {
+  color: var(--sub-text-color);
+}
+
+.comparison-bars {
+  display: grid;
+  gap: 6px;
+}
+
+.comparison-bar-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 8px;
+  color: var(--sub-text-color);
+  font-size: 10px;
+}
+
+.comparison-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #f0f1ec;
+}
+
+.comparison-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.comparison-bar-row b {
+  color: var(--text-color);
+  font-size: 10px;
+  text-align: right;
+}
+
+.comparison-empty {
+  padding: 28px 8px;
+  color: var(--sub-text-color);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}

@@ -2,10 +2,13 @@ import React from 'react';
 import './CategoryStats.css';
 
 function CategoryStats({ todos, categories }) {
-  // 완료된 할 일의 실제 소요 시간을 카테고리별로 합산
+  // 완료된 할 일의 실제 소요 시간을 카테고리별로 합산합니다.
   const categoryStats = categories.map((category) => {
-    const categoryTodos = todos.filter(
-      (todo) => todo.category === category && todo.completed && todo.actualTime != null
+    const categoryTodos = todos.filter((todo) =>
+      todo.category === category &&
+      todo.completed &&
+      todo.actualTime != null &&
+      Number.isFinite(Number(todo.actualTime))
     );
 
     return {
@@ -17,31 +20,37 @@ function CategoryStats({ todos, categories }) {
   }).filter((stat) => stat.totalTime > 0);
 
   const totalTime = categoryStats.reduce((sum, stat) => sum + stat.totalTime, 0);
+  const maxTime = Math.max(...categoryStats.map((stat) => stat.totalTime), 1);
 
   return (
     <section className="dashboard-card category-stats">
       <div className="card-heading">
-        <h2><span className="heading-icon"></span> 카테고리별 시간 분석</h2>
-        <span className="card-arrow">›</span>
+        <h2>카테고리별 시간 분석</h2>
+        <span className="category-total">총 {totalTime}분</span>
       </div>
 
       {categoryStats.length === 0 ? (
-        <p className="stats-empty">완료한 할 일의 시간이 쌓이면 분석 결과가 표시됩니다.</p>
+        <p className="stats-empty">완료한 할 일의 실제 시간이 쌓이면 카테고리별 분석 결과가 표시됩니다.</p>
       ) : (
-        <div className="stats-chart">
-          {categoryStats.map((stat) => {
+        <div className="stats-list">
+          {categoryStats.map((stat, index) => {
             const percentage = Math.round((stat.totalTime / totalTime) * 100);
+            const barWidth = (stat.totalTime / maxTime) * 100;
+
             return (
-              <div className="stats-column" key={stat.category}>
-                <div className="stats-bar-area">
+              <div className="stats-row" key={stat.category}>
+                <div className="stats-row-heading">
+                  <span className={`stats-category-dot category-color-${index % 4}`} />
+                  <strong>{stat.category}</strong>
+                  <span className="stats-time">{stat.totalTime}분</span>
+                  <span className="stats-percentage">{percentage}%</span>
+                </div>
+                <div className="stats-track">
                   <span
-                    className="stats-bar"
-                    style={{ height: `${Math.max(12, percentage)}%` }}
-                    title={`${stat.totalTime}분`}
+                    className={`stats-fill category-fill-${index % 4}`}
+                    style={{ width: `${barWidth}%` }}
                   />
                 </div>
-                <strong>{stat.category}</strong>
-                <span>{percentage}%</span>
               </div>
             );
           })}
