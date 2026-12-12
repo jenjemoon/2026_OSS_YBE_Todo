@@ -9,6 +9,12 @@ import AddTodoModal from './AddTodoModal';
 import CategoryStats from './Categorystats';
 import TimeComparison from './Timecomparison';
 
+function getElapsedMs(timer, now) {
+  if (!timer) return 0;
+  if(timer.startedAt === null) return timer.accumulatedMs;
+
+  return timer.accumulatedMs + Math.max(0, now - timer.startedAt);
+}
 // 20261204 경빈 todos초기화 부분 수정
 function App() {
   const [todos, setTodos] = useState(() => {
@@ -49,6 +55,7 @@ function App() {
     localStorage.setItem("todos", JSON.stringify(todos));
   }, [todos]);
 
+  
 
   // 20261204 경빈 id 리팩토링
   const addTodo = (todo) => {
@@ -67,8 +74,11 @@ function App() {
   const deleteTodo = (todoId) => {
     //const newList = todos.filter((_, id) => index !== id);
     //setTodos(newList);
+       // deleteTodo 안에서는 삭제 대상 todoId 사용
+    if (timer?.todoId === todoId) setTimer(null);
     setTodos((prevTodos) =>
       prevTodos.filter((todo) => todo.id !== todoId)
+    
     );
 
     if (selectedTodoId === todoId) {
@@ -110,6 +120,20 @@ function App() {
     // setSelectedTodoId(index);
     setSelectedTodoId(todoId);
 
+    // 타이머 완료 모달에 측정 시간 넘기기.
+    // 20261212 경빈
+    const measureMinutes = timer?.todoId === todoId
+      ? Math.max(1, Math.ceil(getElapsedMs(timer,Date.now()) / 60_000))
+      : null;
+
+
+      setSuggestedActualTime(
+        measureMinutes !== null && measureMinutes <= 999
+          ? String(measureMinutes)
+          : ''
+      )
+
+
     setIsModalOpen(true);
   };
   //  경빈 Id리팩토링 수정
@@ -123,7 +147,16 @@ function App() {
           : todo
       )
     );
+    
 
+    // completeTod 안에서는 selectedTodoId 사용
+    if(timer?.todoId === selectedTodoId) setTimer(null);
+
+ 
+
+    setIsModalOpen(false);
+    setSelectedTodoId(null);
+    
     setIsModalOpen(false);
     setSelectedTodoId(null);
     // const newList = todos.map((todo, id) => {
@@ -198,7 +231,7 @@ function App() {
   );
 
   // 현재 진행 중인 할 일은 아직 완료하지 않은 첫 번째 항목으로 표시
-  const currentTodo = remainingTodos[0];
+  // const currentTodo = remainingTodos[0];
 
   // 시간을 읽기 쉬운 시:분 형태로 변환
   const formatMinutes = (minutes) => {
@@ -206,6 +239,80 @@ function App() {
     const mins = minutes % 60;
     return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
   };
+
+  // 20261212 타이머 상태 추가 -경빈
+
+  const [timer, setTimer] = useState(null);
+  const [now, setNow] = useState(Date.now);
+  const activeTodo = timer
+    ? todos.find((todo) => todo.id === timer.todoId && !todo.completed)
+    : null;
+
+  const currentTodo = activeTodo ?? remainingTodos[0];
+
+  const elapsed = Math.floor(getElapsedMs(timer, now) / 1000);
+
+  const clock = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2,'0')}`;
+  const tabTitle = activeTodo
+      ? `${timer.startedAt === null ? '일시정지 ' : ''}${clock} · Y:BE`
+      : null;
+
+    useEffect(() => {
+      if (!tabTitle) return;
+
+      const previousTitle = document.title;
+      document.title = tabTitle;
+
+      return () => {
+        document.title = previousTitle;
+      };
+    }, [tabTitle]);
+  const estimatedSeconds = Number(currentTodo?.estimatedTime) * 60;
+  const remainingSeconds = Math.max(0, estimatedSeconds - elapsed);
+  const barTotalSeconds = Math.max(estimatedSeconds, elapsed);
+  const overtimeSeconds = Math.max(0, elapsed - estimatedSeconds);
+
+  const plannedPercent = estimatedSeconds > 0
+    ? (Math.min(elapsed, estimatedSeconds) / barTotalSeconds) * 100
+    : 0;
+
+  const overtimePercent = estimatedSeconds > 0
+    ? (overtimeSeconds / barTotalSeconds) * 100
+    : 0;
+  
+  const [suggestedActualTime, setSuggestedActualTime] = useState('');
+
+  useEffect(() => {
+    if (!timer) return;
+
+    const intervalId = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(intervalId);
+  }, [timer]);
+
+  const startTimer = (todoId) => {
+    if(timer) return;
+
+    const startedAt = Date.now();
+    setNow(startedAt);
+    setTimer({todoId, startedAt, accumulatedMs : 0});
+  };
+  const toggleTimerPause = () => {
+  if (!timer) return;
+
+  const timestamp = Date.now();
+  setNow(timestamp);
+
+  if (timer.startedAt === null) {
+    setTimer({ ...timer, startedAt: timestamp });
+  } else {
+    setTimer({
+      ...timer,
+      startedAt: null,
+      accumulatedMs: getElapsedMs(timer, timestamp),
+    });
+  }
+};
+  
 
   return (
     <div id='main-container'>
@@ -226,9 +333,35 @@ function App() {
             {currentTodo ? (
               <div className="current-content">
                 <p className="current-title">{currentTodo.text}</p>
-                <div className="current-time">{currentTodo.estimatedTime}분 <span>예상</span></div>
-                <div className="progress-track"><span /></div>
+                <div className="current-time">
+                  {activeTodo ? clock : `${currentTodo.estimatedTime}분`}
+                  <span>
+                    {activeTodo ? ` 경과 · 예상 ${currentTodo.estimatedTime}분` : ' 예상'}
+                  </span>
+                </div>
+                <div className="progress-track" aria-hidden="true">
+                  <span style={{ width: `${plannedPercent}%` }} />
+                  <span
+                    className='progress-overtime'
+                    style={{width: `${overtimePercent}%`}}
+                    />
+                </div>
+
+                {activeTodo && (
+                  <button type="button" onClick={toggleTimerPause}>
+                    {timer.startedAt === null ? '재개' : '일시정지'}
+                  </button>
+                )}            
                 <span className="current-category">{currentTodo.category}</span>
+                <button
+                type="button"
+                onClick={() => {
+                  if (activeTodo) toggleTodo(currentTodo.id);
+                  else startTimer(currentTodo.id);
+                }}
+              >
+                {activeTodo ? '완료' : '시작'}
+              </button>
               </div>
             ) : (
               <p className="empty-message">진행 중인 할 일이 없습니다.</p>
@@ -285,7 +418,11 @@ function App() {
                     onDelete={deleteTodo}
                     onToggle={toggleTodo}
                     onEdit={editTodo}
+                    onStartTimer={startTimer}
+                    timerBusy={timer !== null}
+                    elapsedSeconds={timer?.todoId === todo.id ? elapsed : null}
                   />
+
                 ))}
               </ul>
             ) : (
@@ -310,6 +447,7 @@ function App() {
           onClose={closeTimeModal}
           onComplete={completeTodo}
           todo={todos.find((todo) => todo.id === selectedTodoId)}
+          initialActualTime={suggestedActualTime}
         />
         <AddTodoModal
           isOpen={isAddModalOpen || isEditModalOpen}

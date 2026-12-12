@@ -807,4 +807,26 @@ footer {
   .add-plus {
     flex: 0 0 38px;
   }
+  .current-card .progress-track span {
+    transition: width 1s linear;
+  }
+
+  .current-timer-caption {
+    margin: 6px 0 0;
+    font-size: 12px;
+  }
+  .current-card .progress-track {
+  display: flex;
+  overflow: hidden;
+}
+
+.current-card .progress-track span {
+  flex: 0 0 auto;
+  border-radius: 0;
+  transition: width 1s linear;
+}
+
+.current-card .progress-track .progress-overtime {
+  background: #ef4444;
+}
 }
