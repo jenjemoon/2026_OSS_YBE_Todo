@@ -2,14 +2,14 @@
 .dashboard {
   width: 95%;
   max-width: 1180px;
-  margin: 24px auto 40px;
+  margin: 16px auto;
   color: var(--text-color);
 }
 
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: 20px;
+  gap: 16px;
 }
 
 footer {
@@ -19,9 +19,9 @@ footer {
 /* ===== 카드 공통 ===== */
 .dashboard-card {
   min-width: 0;
-  padding: 20px;
+  padding: 16px 18px;
   border: 1px solid #eaece5;
-  border-radius: 20px;
+  border-radius: 18px;
   background: white;
 }
 
@@ -29,32 +29,32 @@ footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .card-heading h2 {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 17px;
+  font-size: 16px;
   color: var(--text-color);
+  margin: 0;
 }
 
 .heading-icon,
 .card-arrow {
-  font-size: 22px;
+  font-size: 20px;
   color: #73776c;
+  line-height: 1;
 }
 
 /* ===== 카드 위치 ===== */
 .current-card {
   grid-column: span 7;
-  min-height: 250px;
 }
 
 .savings-card {
   grid-column: span 5;
-  min-height: 250px;
 }
 
 .remaining-card {
@@ -92,8 +92,7 @@ footer {
 
 .current-content {
   position: relative;
-  min-height: 112px;
-  padding: 18px;
+  padding: 10px;
 }
 
 .current-title {
@@ -105,8 +104,8 @@ footer {
 }
 
 .current-time {
-  margin-top: 10px;
-  font-size: 32px;
+  margin-top: 7px;
+  font-size: 29px;
   font-weight: bold;
 }
 
@@ -118,7 +117,7 @@ footer {
 .progress-track {
   width: 70%;
   height: 7px;
-  margin-top: 12px;
+  margin-top: 10px;
   background: #454941;
   border-radius: 10px;
 }
@@ -133,9 +132,9 @@ footer {
 
 .current-category {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
-  padding: 5px 10px;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 9px;
   border-radius: 20px;
   background: var(--lime-color);
   color: var(--black-color);
@@ -156,9 +155,10 @@ footer {
 
 .saving-number {
   margin-top: 25px;
-  font-size: 36px;
+  font-size: 32px;
   font-weight: bold;
   color: #29251f;
+  margin: 12px 0 4px;
 }
 
 .saving-caption {
@@ -168,12 +168,12 @@ footer {
 
 .saving-bars {
   position: absolute;
-  right: 20px;
-  bottom: 20px;
+  right: 18px;
+  bottom: 18px;
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  height: 80px;
+  height: 68px;
 }
 
 .saving-bars span {
@@ -205,7 +205,7 @@ footer {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 30px;
+  gap: 26px;
 }
 
 .completion-ring {
@@ -213,8 +213,8 @@ footer {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 112px;
-  height: 112px;
+  width: 98px;
+  height: 98px;
   border-radius: 50%;
   background: conic-gradient(var(--lime-color) var(--completion), #dde3d1 0);
 }
@@ -222,17 +222,17 @@ footer {
 .completion-ring::before {
   content: "";
   position: absolute;
-  top: 13px;
-  left: 13px;
-  width: 86px;
-  height: 86px;
+  top: 12px;
+  left: 12px;
+  width: 74px;
+  height: 74px;
   border-radius: 50%;
   background: #edf3d9;
 }
 
 .completion-ring strong {
   position: relative;
-  font-size: 22px;
+  font-size: 19px;
 }
 
 .completion-legend {
@@ -244,6 +244,7 @@ footer {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin: 9px 0;
 }
 
 .completion-legend i {
@@ -262,9 +263,11 @@ footer {
 
 /* ===== 남은 할 일 ===== */
 #todo-list {
-  max-height: 340px;
+  max-height: 240px;
   overflow-y: auto;
   list-style: none;
+  margin: 0;
+  padding: 0 4px 0 0;
 }
 
 .remaining-count,
@@ -274,16 +277,23 @@ footer {
   font-size: 12px;
   color: #969aa3;
   text-align: center;
+  margin: 9px 0 0;
 }
 
 #todo-item {
   width: 100%;
-  padding: 10px 0;
+  padding: 8px 0;
   border: none;
   border-bottom: 1px solid #ecede7;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 10px;
+  min-height: 0;
+  margin: 0;
 }
 
 #todo-item:hover {
@@ -294,6 +304,9 @@ footer {
   display: flex;
   align-items: center;
   gap: 8px;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
 }
 
 .todo-header .todo-p {
@@ -308,7 +321,7 @@ footer {
 
 .todo-category {
   flex-shrink: 0;
-  padding: 3px 8px;
+  padding: 2px 7px;
   border: 1px solid var(--category-color, #898b92);
   border-radius: 20px;
   font-size: 10px;
@@ -318,13 +331,14 @@ footer {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  margin-top: 8px;
+  grid-column: 1;
+  grid-row: 2;
 }
 
 .time-box {
   display: flex;
   gap: 5px;
-  padding: 4px 7px;
+  padding: 3px 6px;
   border-radius: 8px;
   background: #f5f5f0;
   font-size: 10px;
@@ -333,18 +347,25 @@ footer {
 #todo-item .buttons {
   display: flex;
   justify-content: flex-end;
-  gap: 5px;
+  gap: 4px;
   margin-top: 8px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
 }
 
 #todo-item .buttons button {
   min-width: 0;
-  height: 28px;
-  padding: 0 9px;
+  height: 25px;
+  padding: 0 8px;
   border: none;
-  border-radius: 8px;
+  border-radius: 7px;
   background: #f1f2ec;
   font-size: 10px;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  line-height: 1;
 }
 
 #todo-item .buttons button:hover {
@@ -354,7 +375,7 @@ footer {
 /* ===== 새 할 일 추가 ===== */
 .add-card {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   justify-content: center;
   align-items: center;
   gap: 10px;
@@ -366,11 +387,11 @@ footer {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.45);
-  font-size: 34px;
+  font-size: 27px;
 }
 
 .add-card > span:last-child {
@@ -391,7 +412,14 @@ footer {
   }
 
   .add-card {
-    flex-direction: row;
     justify-content: flex-start;
+  }
+}
+
+/* 좁은 휴대폰: 할 일 버튼을 아래 줄로 */
+@media (max-width: 500px) {
+  #todo-item .buttons {
+    grid-column: 1;
+    grid-row: 3;
   }
 }
