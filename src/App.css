@@ -252,6 +252,8 @@ footer {
 }
 
 .todo-item {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   padding: 8px 0;
   border: none;
@@ -326,6 +328,8 @@ footer {
 }
 
 .todo-item .buttons button {
+  position: relative;
+  z-index: 1;
   min-width: 0;
   height: 25px;
   padding: 0 8px;
@@ -436,4 +440,33 @@ footer {
 .current-timer-caption {
   margin: 6px 0 0;
   font-size: 12px;
+}
+.todo-item.is-selected {
+  background: #f2f7e8;
+  border-color: #9cad79;
+}
+
+.todo-title-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.todo-title-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.todo-title-button:focus-visible::after {
+  outline: 2px solid #647b3c;
+  outline-offset: 2px;
+}
+
+.todo-title-button:hover,
+.todo-title-button:focus-visible {
+  text-decoration: underline;
 }
