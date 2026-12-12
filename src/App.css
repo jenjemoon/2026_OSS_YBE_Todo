@@ -114,22 +114,6 @@ footer {
   color: #b6b9af;
 }
 
-.progress-track {
-  width: 70%;
-  height: 7px;
-  margin-top: 10px;
-  background: #454941;
-  border-radius: 10px;
-}
-
-.progress-track span {
-  display: block;
-  width: 45%;
-  height: 100%;
-  background: var(--lime-color);
-  border-radius: 10px;
-}
-
 .current-category {
   position: absolute;
   right: 10px;
@@ -181,19 +165,6 @@ footer {
   min-height: 12px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.4);
-}
-
-/* ===== 카테고리별 시간 분석 ===== */
-.category-stats .stats-bar {
-  background: var(--black-color);
-}
-
-.category-stats .stats-column:nth-child(2) .stats-bar {
-  background: var(--orange-color);
-}
-
-.category-stats .stats-column:nth-child(3) .stats-bar {
-  background: var(--lime-color);
 }
 
 /* ===== 완료한 할 일 ===== */
@@ -280,7 +251,7 @@ footer {
   margin: 9px 0 0;
 }
 
-#todo-item {
+.todo-item {
   width: 100%;
   padding: 8px 0;
   border: none;
@@ -296,7 +267,7 @@ footer {
   margin: 0;
 }
 
-#todo-item:hover {
+.todo-item:hover {
   box-shadow: none;
 }
 
@@ -344,7 +315,7 @@ footer {
   font-size: 10px;
 }
 
-#todo-item .buttons {
+.todo-item .buttons {
   display: flex;
   justify-content: flex-end;
   gap: 4px;
@@ -354,7 +325,7 @@ footer {
   margin: 0;
 }
 
-#todo-item .buttons button {
+.todo-item .buttons button {
   min-width: 0;
   height: 25px;
   padding: 0 8px;
@@ -368,8 +339,27 @@ footer {
   line-height: 1;
 }
 
-#todo-item .buttons button:hover {
+.todo-item .buttons button:hover {
   background: var(--lime-color);
+}
+
+/* ===== 남은 일 / 완료 탭 ===== */
+.list-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.list-tabs button {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 20px;
+  background: #f1f2ec;
+  font-size: 12px;
+}
+
+.list-tabs button[aria-pressed="true"] {
+  background: var(--lime-color);
+  font-weight: bold;
 }
 
 /* ===== 새 할 일 추가 ===== */
@@ -418,7 +408,7 @@ footer {
 
 /* 좁은 휴대폰: 할 일 버튼을 아래 줄로 */
 @media (max-width: 500px) {
-  #todo-item .buttons {
+  .todo-item .buttons {
     grid-column: 1;
     grid-row: 3;
   }

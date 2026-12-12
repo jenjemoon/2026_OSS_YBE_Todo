@@ -1,5 +1,6 @@
 import React from 'react';
 import './CategoryStats.css';
+import { categoryColors } from './categoryColors';
 
 function CategoryStats({ todos, categories }) {
   // 완료된 할 일의 실제 소요 시간을 카테고리별로 합산합니다.
@@ -33,22 +34,23 @@ function CategoryStats({ todos, categories }) {
         <p className="stats-empty">완료한 할 일의 실제 시간이 쌓이면 카테고리별 분석 결과가 표시됩니다.</p>
       ) : (
         <div className="stats-list">
-          {categoryStats.map((stat, index) => {
+          {categoryStats.map((stat) => {
             const percentage = Math.round((stat.totalTime / totalTime) * 100);
+            const color = categoryColors.get(stat.category);
             const barWidth = (stat.totalTime / maxTime) * 100;
 
             return (
               <div className="stats-row" key={stat.category}>
                 <div className="stats-row-heading">
-                  <span className={`stats-category-dot category-color-${index % 4}`} />
+                  <span className="stats-category-dot" style={{ background: color }} />
                   <strong>{stat.category}</strong>
                   <span className="stats-time">{stat.totalTime}분</span>
                   <span className="stats-percentage">{percentage}%</span>
                 </div>
                 <div className="stats-track">
                   <span
-                    className={`stats-fill category-fill-${index % 4}`}
-                    style={{ width: `${barWidth}%` }}
+                    className="stats-fill"
+                    style={{ width: `${barWidth}%`, background: color }}
                   />
                 </div>
               </div>
