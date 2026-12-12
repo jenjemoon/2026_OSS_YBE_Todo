@@ -4,7 +4,7 @@ import './App.css';
 
 function Todo({
    id, todo, onToggle, onDelete, onEdit,
-   onStartTimer, timerBusy, elapsedSeconds,
+   onFocusTodo, isSelected,
  }) {
 
 
@@ -22,19 +22,24 @@ function Todo({
         'same';
 
   return (
-    <li className='todo-item'>
+    <li className={isSelected ? 'todo-item is-selected' : 'todo-item'}>
 
       {/* Todo 제목 */}
       <div className="todo-header">
-        <p
-          style={{
-            textDecoration: todo.completed ? 'line-through' : 'none',
-            opacity: todo.completed ? '0.5' : '1'
-          }}
-          className='todo-p'
-        >
-          {todo.text}
-        </p>
+        {todo.completed ? (
+          <p className="todo-p" style={{ textDecoration: 'line-through', opacity: 0.5 }}>
+            {todo.text}
+          </p>
+        ) : (
+          <button
+            type="button"
+            className="todo-p todo-title-button"
+            aria-pressed={isSelected}
+            onClick={() => onFocusTodo(id)}
+          >
+            {todo.text}
+          </button>
+        )}
 
         {/* estimated시간 표시 */}
         <span className="todo-category" style={{ '--category-color': categoryColors.get(todo.category) }}>{todo.category === '기타' && todo.subcategory
@@ -83,15 +88,6 @@ function Todo({
       </div>
 
       <div className='buttons'>
-        {!todo.completed && (
-          elapsedSeconds !== null ? (
-            <span>{Math.floor(elapsedSeconds / 60)}분 {elapsedSeconds % 60}초</span>
-        ) : ( 
-          <button type='button' onClick={() => onStartTimer(id)} disabled={timerBusy}>
-            시작
-          </button>
-          )
-        )}
         <button type='button' onClick={() => onToggle(id)}>
           {todo.completed ? 'Undo' : 'Complete'}
         </button>

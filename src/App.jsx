@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import './App.css';
 import Todo from './Todo';
 import { categoryColors } from './categoryColors';
@@ -8,7 +8,6 @@ import TimeInputModal from './TimeInputModal';
 import AddTodoModal from './AddTodoModal';
 import CategoryStats from './Categorystats';
 import TimeComparison from './Timecomparison';
-
 function getElapsedMs(timer, now) {
   if (!timer) return 0;
   if(timer.startedAt === null) return timer.accumulatedMs;
@@ -90,10 +89,11 @@ function App() {
     //const newList = todos.filter((_, id) => index !== id);
     //setTodos(newList);
        // deleteTodo 안에서는 삭제 대상 todoId 사용
+    pausedTimers.current.delete(todoId);
+
     if (timer?.todoId === todoId) setTimer(null);
     setTodos((prevTodos) =>
       prevTodos.filter((todo) => todo.id !== todoId)
-
     );
 
     if (selectedTodoId === todoId) {
@@ -137,19 +137,14 @@ function App() {
 
     // 타이머 완료 모달에 측정 시간 넘기기.
     // 20261212 경빈
-    const measureMinutes = timer?.todoId === todoId
-      ? Math.max(1, Math.ceil(getElapsedMs(timer,Date.now()) / 60_000))
+    const todoTimer = timer?.todoId === todoId ? timer : pausedTimers.current.get(todoId);
+    const measureMinutes = todoTimer
+      ? Math.max(1, Math.ceil(getElapsedMs(todoTimer, Date.now()) / 60_000))
       : null;
 
-
-      setSuggestedActualTime(
-        measureMinutes !== null && measureMinutes <= 999
-          ? String(measureMinutes)
-          : ''
-      )
-
-
-    setIsModalOpen(true);
+    setSuggestedActualTime(
+      measureMinutes !== null && measureMinutes <= 999 ? String(measureMinutes) : ''
+    );    setIsModalOpen(true);
   };
   //  경빈 Id리팩토링 수정
   // 20261204 실제 시간 입력 후 완료 처리 바꿈
@@ -162,23 +157,10 @@ function App() {
           : todo
       )
     );
-
-
-    // completeTod 안에서는 selectedTodoId 사용
-    if(timer?.todoId === selectedTodoId) setTimer(null);
-
-
-
+    pausedTimers.current.delete(selectedTodoId);
+    if (timer?.todoId === selectedTodoId) setTimer(null);
     setIsModalOpen(false);
     setSelectedTodoId(null);
-
-    setIsModalOpen(false);
-    setSelectedTodoId(null);
-    // const newList = todos.map((todo, id) => {
-    //   if (id === selectedTodoId) {
-    //     return { ...todo, completed: true, actualTime: actualTime };
-    //   }
-    //   return todo;
   };
 
 
@@ -263,11 +245,17 @@ function App() {
 
   const [timer, setTimer] = useState(null);
   const [now, setNow] = useState(Date.now);
+  const [focusedTodoId, setFocusedTodoId] = useState(null);
+  const pausedTimers = useRef(new Map());
   const activeTodo = timer
     ? todos.find((todo) => todo.id === timer.todoId && !todo.completed)
     : null;
 
-  const currentTodo = activeTodo ?? remainingTodos[0];
+  const focusedTodo = todos.find(
+    (todo) => todo.id === focusedTodoId && !todo.completed
+  );
+  
+  const currentTodo = activeTodo ?? focusedTodo ?? remainingTodos[0];
 
   const elapsed = Math.floor(getElapsedMs(timer, now) / 1000);
 
@@ -313,8 +301,32 @@ function App() {
 
     const startedAt = Date.now();
     setNow(startedAt);
-    setTimer({todoId, startedAt, accumulatedMs : 0});
+    const accumulatedMs = pausedTimers.current.get(todoId)?.accumulatedMs ?? 0;
+    pausedTimers.current.delete(todoId);
+    setFocusedTodoId(todoId);
+    setTimer({ todoId, startedAt, accumulatedMs });
   };
+
+  const focusTodo = (todoId) => {
+    if (timer?.todoId === todoId) return;
+
+    const timeStamp = Date.now();
+
+    if(timer) {
+      pausedTimers.current.set(timer.todoId, {
+        ...timer,
+        startedAt: null,
+        accumulatedMs: getElapsedMs(timer, timeStamp),
+      });
+    }
+
+    const restoredTimer = pausedTimers.current.get(todoId) ?? null;
+    
+
+    setFocusedTodoId(todoId);
+    setNow(timeStamp);
+    setTimer(restoredTimer);
+  }
   const toggleTimerPause = () => {
   if (!timer) return;
 
@@ -346,7 +358,7 @@ function App() {
           {/* 다음 할 일 */}
           <section className="dashboard-card current-card">
             <div className="card-heading">
-              <h2><span className="heading-icon">◷</span> {activeTodo ? '진행 중인 할 일' : '다음 할 일'}</h2>
+              <h2><span className="heading-icon">◷</span> 지금 하는 일</h2>
               <span className="card-arrow">›</span>
             </div>
             {currentTodo ? (
@@ -392,7 +404,7 @@ function App() {
               </button>
               </div>
             ) : (
-              <p className="empty-message">다음 할 일이 없습니다.</p>
+              <p className="empty-message">할 일 목록에서 지금 할 일을 골라 주세요.</p>
             )}
           </section>
 
@@ -436,9 +448,8 @@ function App() {
                     onDelete={deleteTodo}
                     onToggle={toggleTodo}
                     onEdit={editTodo}
-                    onStartTimer={startTimer}
-                    timerBusy={timer !== null}
-                    elapsedSeconds={timer?.todoId === todo.id ? elapsed : null}
+                    onFocusTodo={focusTodo}
+                    isSelected={!todo.completed && currentTodo?.id === todo.id}
                   />
                 ))}
               </ul>
