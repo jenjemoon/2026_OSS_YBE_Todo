@@ -9,6 +9,13 @@ import AddTodoModal from './AddTodoModal';
 import CategoryStats from './Categorystats';
 import TimeComparison from './Timecomparison';
 
+function getElapsedMs(timer, now) {
+  if (!timer) return 0;
+  if(timer.startedAt === null) return timer.accumulatedMs;
+
+  return timer.accumulatedMs + Math.max(0, now - timer.startedAt);
+}
+
 // 저장된 할 일 불러오기: 데이터가 깨져 있어도 화면은 정상으로 열리도록 검사
 function loadTodos() {
   const savedTodos = localStorage.getItem("todos");
@@ -41,13 +48,13 @@ function App() {
   const [todos, setTodos] = useState(loadTodos);
 
 
-  // // 20261201 경빈 validation -> 유효성 검사 todoform에서 관리 
+  // // 20261201 경빈 validation -> 유효성 검사 todoform에서 관리
   // const [inputText, setInputText] = useState('');
   // const [error, setError] = useState('');
 
 
   const categories = [...categoryColors.keys()];
-  //카테고리 단순화 - 사용자의 추가 / 수정 불가 
+  //카테고리 단순화 - 사용자의 추가 / 수정 불가
 
 
 
@@ -64,6 +71,7 @@ function App() {
   }, [todos]);
 
 
+
   // 20261204 경빈 id 리팩토링
   const addTodo = (todo) => {
     const newTodo = {
@@ -75,14 +83,17 @@ function App() {
     setTodos((prevTodos) => [...prevTodos, newTodo]);
   };
 
-  // 경빈id 리팩토링 20261204 
+  // 경빈id 리팩토링 20261204
   // 삭제를 id 기준으로 바꿈
   //const deleteTodo = (index) => {
   const deleteTodo = (todoId) => {
     //const newList = todos.filter((_, id) => index !== id);
     //setTodos(newList);
+       // deleteTodo 안에서는 삭제 대상 todoId 사용
+    if (timer?.todoId === todoId) setTimer(null);
     setTodos((prevTodos) =>
       prevTodos.filter((todo) => todo.id !== todoId)
+
     );
 
     if (selectedTodoId === todoId) {
@@ -124,6 +135,20 @@ function App() {
     // setSelectedTodoId(index);
     setSelectedTodoId(todoId);
 
+    // 타이머 완료 모달에 측정 시간 넘기기.
+    // 20261212 경빈
+    const measureMinutes = timer?.todoId === todoId
+      ? Math.max(1, Math.ceil(getElapsedMs(timer,Date.now()) / 60_000))
+      : null;
+
+
+      setSuggestedActualTime(
+        measureMinutes !== null && measureMinutes <= 999
+          ? String(measureMinutes)
+          : ''
+      )
+
+
     setIsModalOpen(true);
   };
   //  경빈 Id리팩토링 수정
@@ -137,6 +162,15 @@ function App() {
           : todo
       )
     );
+
+
+    // completeTod 안에서는 selectedTodoId 사용
+    if(timer?.todoId === selectedTodoId) setTimer(null);
+
+
+
+    setIsModalOpen(false);
+    setSelectedTodoId(null);
 
     setIsModalOpen(false);
     setSelectedTodoId(null);
@@ -154,7 +188,7 @@ function App() {
     setSelectedTodoId(null);
   };
 
-  //22400330 백예원 - edit 
+  //22400330 백예원 - edit
   // 20261204 경빈 수정부분 id 기준으로 바꿈
   //22400330 백예원 - edit
   // 수정할 Todo 선택
@@ -217,8 +251,6 @@ function App() {
     (sum, todo) => sum + Number(todo.actualTime), 0
   );
 
-  // 다음 할 일은 아직 완료하지 않은 첫 번째 항목으로 표시
-  const currentTodo = remainingTodos[0];
 
   // 시간을 읽기 쉬운 시:분 형태로 변환
   const formatMinutes = (minutes) => {
@@ -226,6 +258,80 @@ function App() {
     const mins = minutes % 60;
     return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
   };
+
+  // 20261212 타이머 상태 추가 -경빈
+
+  const [timer, setTimer] = useState(null);
+  const [now, setNow] = useState(Date.now);
+  const activeTodo = timer
+    ? todos.find((todo) => todo.id === timer.todoId && !todo.completed)
+    : null;
+
+  const currentTodo = activeTodo ?? remainingTodos[0];
+
+  const elapsed = Math.floor(getElapsedMs(timer, now) / 1000);
+
+  const clock = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2,'0')}`;
+  const tabTitle = activeTodo
+      ? `${timer.startedAt === null ? '일시정지 ' : ''}${clock} · Y:BE`
+      : null;
+
+    useEffect(() => {
+      if (!tabTitle) return;
+
+      const previousTitle = document.title;
+      document.title = tabTitle;
+
+      return () => {
+        document.title = previousTitle;
+      };
+    }, [tabTitle]);
+  const estimatedSeconds = Number(currentTodo?.estimatedTime) * 60;
+  const remainingSeconds = Math.max(0, estimatedSeconds - elapsed);
+  const barTotalSeconds = Math.max(estimatedSeconds, elapsed);
+  const overtimeSeconds = Math.max(0, elapsed - estimatedSeconds);
+
+  const plannedPercent = estimatedSeconds > 0
+    ? (Math.min(elapsed, estimatedSeconds) / barTotalSeconds) * 100
+    : 0;
+
+  const overtimePercent = estimatedSeconds > 0
+    ? (overtimeSeconds / barTotalSeconds) * 100
+    : 0;
+
+  const [suggestedActualTime, setSuggestedActualTime] = useState('');
+
+  useEffect(() => {
+    if (!timer || timer.startedAt === null) return;
+
+    const intervalId = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(intervalId);
+  }, [timer]);
+
+  const startTimer = (todoId) => {
+    if(timer) return;
+
+    const startedAt = Date.now();
+    setNow(startedAt);
+    setTimer({todoId, startedAt, accumulatedMs : 0});
+  };
+  const toggleTimerPause = () => {
+  if (!timer) return;
+
+  const timestamp = Date.now();
+  setNow(timestamp);
+
+  if (timer.startedAt === null) {
+    setTimer({ ...timer, startedAt: timestamp });
+  } else {
+    setTimer({
+      ...timer,
+      startedAt: null,
+      accumulatedMs: getElapsedMs(timer, timestamp),
+    });
+  }
+};
+
 
   return (
     <div id='main-container'>
@@ -240,14 +346,50 @@ function App() {
           {/* 다음 할 일 */}
           <section className="dashboard-card current-card">
             <div className="card-heading">
-              <h2><span className="heading-icon">◷</span> 다음 할 일</h2>
+              <h2><span className="heading-icon">◷</span> {activeTodo ? '진행 중인 할 일' : '다음 할 일'}</h2>
               <span className="card-arrow">›</span>
             </div>
             {currentTodo ? (
               <div className="current-content">
                 <p className="current-title">{currentTodo.text}</p>
-                <div className="current-time">{currentTodo.estimatedTime}분 <span>예상</span></div>
+                <div className="current-time">
+                  {activeTodo ? clock : `${currentTodo.estimatedTime}분`}
+                  <span>
+                    {activeTodo ? ` 경과 · 예상 ${currentTodo.estimatedTime}분` : ' 예상'}
+                  </span>
+                </div>
+                <div className="progress-track" aria-hidden="true">
+                  <span style={{ width: `${plannedPercent}%` }} />
+                  <span
+                    className='progress-overtime'
+                    style={{width: `${overtimePercent}%`}}
+                    />
+                </div>
+
+                {activeTodo && estimatedSeconds > 0 && (
+                  <p className="current-timer-caption">
+                    {overtimeSeconds > 0
+                      ? `예상 시간 ${Math.ceil(overtimeSeconds / 60)}분 초과`
+                      : remainingSeconds === 0
+                        ? '예상 시간 도달'
+                        : `예상 시간까지 ${Math.ceil(remainingSeconds / 60)}분 남음`}
+                  </p>
+                )}
+                {activeTodo && (
+                  <button type="button" onClick={toggleTimerPause}>
+                    {timer.startedAt === null ? '재개' : '일시정지'}
+                  </button>
+                )}
                 <span className="current-category">{currentTodo.category}</span>
+                <button
+                type="button"
+                onClick={() => {
+                  if (activeTodo) toggleTodo(currentTodo.id);
+                  else startTimer(currentTodo.id);
+                }}
+              >
+                {activeTodo ? '완료' : '시작'}
+              </button>
               </div>
             ) : (
               <p className="empty-message">다음 할 일이 없습니다.</p>
@@ -294,6 +436,9 @@ function App() {
                     onDelete={deleteTodo}
                     onToggle={toggleTodo}
                     onEdit={editTodo}
+                    onStartTimer={startTimer}
+                    timerBusy={timer !== null}
+                    elapsedSeconds={timer?.todoId === todo.id ? elapsed : null}
                   />
                 ))}
               </ul>
@@ -332,6 +477,7 @@ function App() {
           onClose={closeTimeModal}
           onComplete={completeTodo}
           todo={todos.find((todo) => todo.id === selectedTodoId)}
+          initialActualTime={suggestedActualTime}
         />
         <AddTodoModal
           isOpen={isAddModalOpen || isEditModalOpen}
