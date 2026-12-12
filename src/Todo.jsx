@@ -19,7 +19,7 @@ function Todo({ id, todo, onToggle, onDelete, onEdit }) {
         'same';
 
   return (
-    <li id='todo-item'>
+    <li className='todo-item'>
 
       {/* Todo 제목 */}
       <div className="todo-header">
