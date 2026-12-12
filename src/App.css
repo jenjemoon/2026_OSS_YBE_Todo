@@ -1,297 +1,273 @@
-/* YBE Todo 대시보드 */
+/* ===== 전체 레이아웃 ===== */
 .dashboard {
-  width: min(1180px, calc(100% - 40px));
-  margin: 24px auto 40px;
-  padding: 0;
+  width: 95%;
+  max-width: 1180px;
+  margin: 16px auto;
+  color: var(--text-color);
 }
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
 }
 
+footer {
+  margin-top: auto;
+}
+
+/* ===== 카드 공통 ===== */
 .dashboard-card {
   min-width: 0;
-  padding: 22px;
-  border: 1px solid #eceef2;
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 5px 18px rgba(31, 38, 51, .045);
+  padding: 16px 18px;
+  border: 1px solid #eaece5;
+  border-radius: 18px;
+  background: white;
 }
 
 .card-heading {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  margin-bottom: 18px;
+  align-items: center;
+  margin-bottom: 12px;
 }
 
 .card-heading h2 {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #30343d;
-  font-size: 17px;
-  font-weight: 750;
+  font-size: 16px;
+  color: var(--text-color);
+  margin: 0;
 }
 
-.heading-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 23px;
-  height: 23px;
-  color: #646a75;
-  font-size: 22px;
-  font-weight: 800;
-}
-
+.heading-icon,
 .card-arrow {
-  color: #a0a4ad;
-  font-size: 28px;
-  line-height: 18px;
+  font-size: 20px;
+  color: #73776c;
+  line-height: 1;
+}
+
+/* ===== 카드 위치 ===== */
+.current-card {
+  grid-column: span 7;
+}
+
+.savings-card {
+  grid-column: span 5;
+}
+
+.remaining-card {
+  grid-column: 1 / span 8;
+  grid-row: 2 / span 2;
+}
+
+.completion-card {
+  grid-column: 9 / span 4;
+  grid-row: 2;
+}
+
+.add-card {
+  grid-column: 9 / span 4;
+  grid-row: 3;
+}
+
+.category-stats,
+.time-comparison-card {
+  grid-column: span 6;
+  grid-row: 4;
+}
+
+/* ===== 진행 중인 할 일 ===== */
+.current-card {
+  background: var(--black-color);
+  color: white;
+}
+
+.current-card h2,
+.current-card .heading-icon,
+.current-card .card-arrow {
+  color: white;
 }
 
 .current-content {
   position: relative;
-  min-height: 112px;
-  padding: 18px;
-  border-radius: 17px;
-  background: #f6f7fa;
+  padding: 10px;
 }
 
 .current-title {
   overflow: hidden;
-  margin-bottom: 10px;
-  color: #686d77;
-  font-size: 14px;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #d5d7d0;
+  font-size: 14px;
 }
 
 .current-time {
-  color: #20242d;
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -.8px;
+  margin-top: 7px;
+  font-size: 29px;
+  font-weight: bold;
 }
 
 .current-time span {
-  color: #9296a0;
   font-size: 13px;
-  font-weight: 500;
-}
-
-.progress-track {
-  width: 72%;
-  height: 7px;
-  margin-top: 12px;
-  overflow: hidden;
-  border-radius: 99px;
-  background: #e4e6eb;
-}
-
-.progress-track span {
-  display: block;
-  width: 45%;
-  height: 100%;
-  border-radius: inherit;
-  background: #777d89;
+  color: #b6b9af;
 }
 
 .current-category {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
-  padding: 5px 10px;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 9px;
   border-radius: 20px;
-  background: #e9ebf0;
-  color: #626875;
+  background: var(--lime-color);
+  color: var(--black-color);
   font-size: 11px;
 }
 
+/* ===== 시간 절약 ===== */
 .savings-card {
   position: relative;
-  overflow: hidden;
+  background: var(--orange-color);
+}
+
+.savings-card h2,
+.savings-card .heading-icon,
+.savings-card .card-arrow {
+  color: #29251f;
 }
 
 .saving-number {
   margin-top: 25px;
-  color: #20242d;
-  font-size: 36px;
-  font-weight: 800;
-  letter-spacing: -1px;
+  font-size: 32px;
+  font-weight: bold;
+  color: #29251f;
+  margin: 12px 0 4px;
 }
 
 .saving-caption {
-  margin-top: 5px;
-  color: #969aa3;
   font-size: 12px;
+  color: #594334;
 }
 
 .saving-bars {
   position: absolute;
-  right: 24px;
-  bottom: 24px;
+  right: 18px;
+  bottom: 18px;
   display: flex;
-  align-items: end;
+  align-items: flex-end;
   gap: 8px;
-  height: 82px;
+  height: 68px;
 }
 
 .saving-bars span {
   width: 13px;
   min-height: 12px;
   border-radius: 8px;
-  background: #dfe1e7;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* ===== 완료한 할 일 ===== */
+.completion-card {
+  background: #edf3d9;
 }
 
 .completion-content {
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: clamp(22px, 7vw, 62px);
-  min-height: 118px;
+  align-items: center;
+  gap: 26px;
 }
 
 .completion-ring {
-  display: grid;
-  place-items: center;
-  width: 112px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: conic-gradient(#858a94 var(--completion), #e8e9ed 0);
   position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  background: conic-gradient(var(--lime-color) var(--completion), #dde3d1 0);
 }
 
 .completion-ring::before {
   content: "";
   position: absolute;
-  inset: 13px;
+  top: 12px;
+  left: 12px;
+  width: 74px;
+  height: 74px;
   border-radius: 50%;
-  background: #fff;
+  background: #edf3d9;
 }
 
 .completion-ring strong {
   position: relative;
-  color: #272b34;
-  font-size: 22px;
+  font-size: 19px;
 }
 
 .completion-legend {
-  display: grid;
-  gap: 13px;
-  color: #686d77;
   font-size: 13px;
+  color: #656b5c;
 }
 
 .completion-legend p {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.completion-legend strong {
-  color: #30343d;
-  font-weight: 700;
+  margin: 9px 0;
 }
 
 .completion-legend i {
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: #aeb2bb;
 }
 
-.completion-legend .legend-remaining {
-  background: #e3e5e9;
+.legend-completed {
+  background: #91a85a;
 }
 
-.remaining-card {
-  display: flex;
-  flex-direction: column;
+.legend-remaining {
+  background: #c8cebd;
 }
 
-.remaining-card #todo-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: 340px;
+/* ===== 남은 할 일 ===== */
+#todo-list {
+  max-height: 240px;
   overflow-y: auto;
   list-style: none;
+  margin: 0;
+  padding: 0 4px 0 0;
 }
 
-.remaining-count {
+.remaining-count,
+.empty-message,
+.stats-empty {
   margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid #f0f1f4;
-  color: #969aa3;
   font-size: 12px;
-  text-align: right;
-}
-
-.add-card {
-  display: flex;
-  min-height: 230px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border: 2px dashed #eceef2;
-  color: #30343d;
-  transition: background .2s, border-color .2s;
-}
-
-.add-card:hover {
-  border-color: #c9cdd5;
-  background: #fafbfc;
-}
-
-.add-plus {
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  margin-bottom: 2px;
-  border-radius: 50%;
-  background: #f0f1f4;
-  color: #686e79;
-  font-size: 36px;
-  font-weight: 300;
-}
-
-.add-card strong {
-  font-size: 16px;
-}
-
-.add-card > span:last-child {
-  color: #9297a1;
-  font-size: 13px;
-}
-
-.empty-message, .stats-empty {
-  padding: 24px 4px;
-  color: #989da6;
-  font-size: 13px;
+  color: #969aa3;
   text-align: center;
+  margin: 9px 0 0;
 }
 
-/* Todo 항목 */
-#todo-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 12px;
-  align-items: center;
+.todo-item {
   width: 100%;
-  padding: 10px 0;
-  border: 0;
-  border-bottom: 1px solid #f0f1f4;
+  padding: 8px 0;
+  border: none;
+  border-bottom: 1px solid #ecede7;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 10px;
+  min-height: 0;
+  margin: 0;
 }
 
-#todo-item:hover {
+.todo-item:hover {
   box-shadow: none;
 }
 
@@ -299,6 +275,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  grid-column: 1;
+  grid-row: 1;
   min-width: 0;
 }
 
@@ -306,19 +284,17 @@
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  color: #555b66;
-  font-size: 13px;
-  font-weight: 600;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: bold;
 }
 
 .todo-category {
   flex-shrink: 0;
-  padding: 4px 9px;
+  padding: 2px 7px;
+  border: 1px solid var(--category-color, #898b92);
   border-radius: 20px;
-  background: #f0f1f4;
-  color: #707580;
   font-size: 10px;
 }
 
@@ -326,507 +302,138 @@
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  grid-column: 1 / -1;
+  grid-column: 1;
+  grid-row: 2;
 }
 
 .time-box {
-  display: inline-flex;
-  flex-direction: row;
-  gap: 5px;
-  padding: 4px 7px;
-  border-radius: 8px;
-  background: #f7f8fa;
-}
-
-.time-label {
-  color: #9a9ea7;
-  font-size: 10px;
-}
-
-.time-value {
-  color: #555b66;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-#todo-item .buttons {
   display: flex;
-  grid-column: 1 / -1;
-  justify-content: flex-end;
   gap: 5px;
-}
-
-#todo-item .buttons button {
-  min-width: 0;
-  height: 28px;
-  padding: 0 9px;
-  border: 1px solid #e9ebef;
+  padding: 3px 6px;
   border-radius: 8px;
-  background: #f7f8fa;
-  color: #626875;
+  background: #f5f5f0;
   font-size: 10px;
 }
 
-#todo-item .buttons button:hover {
-  background: #e9ebef;
+.todo-item .buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 8px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
 }
 
-footer {
-  margin-top: auto;
+.todo-item .buttons button {
+  min-width: 0;
+  height: 25px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 7px;
+  background: #f1f2ec;
+  font-size: 10px;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  line-height: 1;
 }
 
-@media (max-width: 700px) {
-  .dashboard {
-    width: min(100% - 24px, 560px);
-    margin-top: 14px;
-  }
-
-  .dashboard-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .dashboard-card {
-    padding: 18px;
-    border-radius: 18px;
-  }
-
-  .add-card {
-    min-height: 180px;
-  }
-
-  .completion-content {
-    justify-content: space-evenly;
-  }
-
-  .saving-bars {
-    right: 18px;
-  }
-}
-
-
-
-/* =================================
-   YBE TODO - SOFT LIME & ORANGE THEME
-================================= */
-
-/* 전체 대시보드 */
-.dashboard {
-  color: var(--text-color);
-}
-
-/* 기본 카드 */
-.dashboard-card {
-  background: var(--card-color);
-  border: 1px solid #EAECE5;
-  border-radius: 22px;
-  box-shadow: 0 4px 16px rgba(40, 43, 35, 0.04);
-}
-
-/* 카드 제목 */
-.card-heading h2 {
-  color: var(--text-color);
-}
-
-.heading-icon {
-  color: #73776C;
-}
-
-.card-arrow {
-  color: #A5A79E;
-}
-
-/* =================================
-   1. 진행 중인 할 일 - BLACK
-================================= */
-
-.current-card {
-  background: var(--black-color);
-  border-color: var(--black-color);
-  color: white;
-}
-
-.current-card .card-heading h2,
-.current-card .heading-icon,
-.current-card .card-arrow {
-  color: white;
-}
-
-.current-content {
-  background: transparent;
-}
-
-.current-title {
-  color: #D5D7D0;
-}
-
-.current-time {
-  color: white;
-}
-
-.current-time span {
-  color: #B6B9AF;
-}
-
-.progress-track {
-  background: #454941;
-}
-
-.progress-track span {
+.todo-item .buttons button:hover {
   background: var(--lime-color);
 }
 
-.current-category {
+/* ===== 남은 일 / 완료 탭 ===== */
+.list-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.list-tabs button {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 20px;
+  background: #f1f2ec;
+  font-size: 12px;
+}
+
+.list-tabs button[aria-pressed="true"] {
   background: var(--lime-color);
-  color: var(--black-color);
+  font-weight: bold;
 }
 
-/* =================================
-   2. 시간 절약 - ORANGE
-================================= */
-
-.savings-card {
-  background: var(--orange-color);
-  border-color: var(--orange-color);
-}
-
-.savings-card .card-heading h2,
-.savings-card .heading-icon,
-.savings-card .card-arrow {
-  color: #29251F;
-}
-
-.saving-number {
-  color: #29251F;
-}
-
-.saving-caption {
-  color: #594334;
-}
-
-.saving-bars span {
-  background: rgba(255, 255, 255, 0.42);
-}
-
-/* =================================
-   3. 카테고리별 시간 분석
-================================= */
-
-.category-stats {
-  background: white;
-}
-
-.category-stats .stats-bar:nth-child(1) {
-  background: var(--black-color);
-}
-
-.category-stats .stats-column:nth-child(1) .stats-bar {
-  background: var(--black-color);
-}
-
-.category-stats .stats-column:nth-child(2) .stats-bar {
-  background: var(--orange-color);
-}
-
-.category-stats .stats-column:nth-child(3) .stats-bar {
-  background: var(--lime-color);
-}
-
-.stats-column {
-  color: var(--text-color);
-}
-
-.stats-column strong {
-  color: var(--text-color);
-}
-
-/* =================================
-   4. 완료한 할 일 - LIGHT LIME
-================================= */
-
-.completion-card {
-  background: #EDF3D9;
-  border-color: #EDF3D9;
-}
-
-.completion-ring {
-  background: conic-gradient(
-    var(--lime-color) var(--completion),
-    #DDE3D1 0
-  );
-}
-
-.completion-ring::before {
-  background: #EDF3D9;
-}
-
-.completion-ring strong {
-  color: var(--black-color);
-}
-
-.completion-legend {
-  color: #656B5C;
-}
-
-.completion-legend strong {
-  color: var(--black-color);
-}
-
-.completion-legend .legend-completed {
-  background: #91A85A;
-}
-
-.completion-legend .legend-remaining {
-  background: #C8CEBD;
-}
-
-/* =================================
-   5. 남은 할 일
-================================= */
-
-.remaining-card {
-  background: white;
-}
-
-#todo-item {
-  border-bottom-color: #ECEDE7;
-}
-
-.todo-header .todo-p {
-  color: var(--text-color);
-}
-
-.todo-category {
-  background: color-mix(in srgb, var(--category-color, #898b92) 12%, white);
-  color: color-mix(in srgb, var(--category-color, #898b92) 72%, black);
-}
-
-.time-box {
-  background: #F5F5F0;
-}
-
-.time-label {
-  color: #888B80;
-}
-
-.time-value {
-  color: #42463C;
-}
-
-#todo-item .buttons button {
-  background: #F1F2EC;
-  border-color: transparent;
-  color: #51564A;
-}
-
-#todo-item .buttons button:hover {
-  background: var(--lime-color);
-  color: var(--black-color);
-}
-
-/* =================================
-   6. 새 할 일 추가 - LIME
-================================= */
-
+/* ===== 새 할 일 추가 ===== */
 .add-card {
-  background: var(--lime-color);
-  border: 2px solid var(--lime-color);
-  color: var(--black-color);
-}
-
-.add-card:hover {
-  background: #CBE86B;
-  border-color: #CBE86B;
-}
-
-.add-plus {
-  background: rgba(255, 255, 255, 0.45);
-  color: var(--black-color);
-}
-
-.add-card > span:last-child {
-  color: #626B47;
-}
-
-/* 반응형에서도 색상 유지 */
-@media (max-width: 700px) {
-  .current-card,
-  .savings-card,
-  .completion-card,
-  .add-card {
-    border-radius: 18px;
-  }
-}/* =================================
-   7. 비대칭 대시보드 레이아웃
-   중요한 정보는 크게,
-   부가 정보는 작게 배치
-================================= */
-
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-auto-flow: row;
-  align-items: stretch;
-  gap: 20px;
-}
-
-/* 첫 번째 줄: 핵심 정보 */
-.current-card {
-  grid-column: span 7;
-  min-height: 250px;
-}
-
-.savings-card {
-  grid-column: span 5;
-  min-height: 250px;
-}
-
-/* 두 번째 줄: 시간 분석 */
-.category-stats {
-  grid-column: span 6;
-  min-height: 230px;
-}
-
-.time-comparison-card {
-  grid-column: span 6;
-  min-height: 230px;
-}
-/* 세 번째 영역: 남은 할 일 + 우측 부가 정보 */
-
-.remaining-card {
-  grid-column: 1 / span 8;
-  grid-row: 4 / span 2;
-  min-height: 420px;
-}
-
-/* 우측 상단: 완료한 일 */
-.completion-card {
-  grid-column: 9 / span 4;
-  grid-row: 4;
-  min-height: 190px;
-}
-
-/* 우측 하단: 새 할 일 추가 */
-.add-card {
-  grid-column: 9 / span 4;
-  grid-row: 5;
-  min-height: 190px;
-  width: 100%;
-  padding: 20px;
-  border-radius: 22px;
-  align-items: center;
+  display: flex;
+  flex-direction: row;
   justify-content: center;
-  text-align: center;
+  align-items: center;
+  gap: 10px;
+  background: var(--lime-color);
+  color: var(--black-color);
 }
 
 .add-plus {
-  width: 38px;
-  height: 38px;
-  margin: 0 auto 10px;
-  border-radius: 12px;
-  font-size: 34px;
-}
-
-.add-card strong {
-  font-size: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.45);
+  font-size: 27px;
 }
 
 .add-card > span:last-child {
   display: none;
 }
 
-/* =================================
-   태블릿 화면
-================================= */
-
-@media (max-width: 900px) {
-  .dashboard-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .current-card {
-    grid-column: span 4;
-  }
-
-  .savings-card {
-    grid-column: span 2;
-  }
-
-  .category-stats,
-  .time-comparison-card {
-    grid-column: span 3;
-  }
-
-  .completion-card {
-    grid-column: span 3;
-  }
-
-  .remaining-card {
-    grid-column: span 4;
-  }
-
-  .add-card {
-    grid-column: span 2;
-    min-height: 160px;
-  }
-}
-
-/* =================================
-   모바일 화면
-================================= */
-
-@media (max-width: 600px) {
+/* ===== 반응형: 800px 이하에서는 한 줄씩 ===== */
+@media (max-width: 800px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
 
-  .current-card,
-  .savings-card,
-  .category-stats,
-  .time-comparison-card,
-  .completion-card,
-  .remaining-card,
-  .add-card {
+  .dashboard-grid > * {
     grid-column: 1;
-    width: 100%;
-    min-height: auto;
+    grid-row: auto;
+    min-height: 0;
   }
 
   .add-card {
-    min-height: 76px;
-    aspect-ratio: auto;
-    flex-direction: row;
-    align-items: center;
     justify-content: flex-start;
-    gap: 12px;
-    padding: 14px 18px;
   }
+}
 
-  .add-plus {
-    flex: 0 0 38px;
+/* 좁은 휴대폰: 할 일 버튼을 아래 줄로 */
+@media (max-width: 500px) {
+  .todo-item .buttons {
+    grid-column: 1;
+    grid-row: 3;
   }
-  .current-card .progress-track span {
-    transition: width 1s linear;
-  }
+}
 
-  .current-timer-caption {
-    margin: 6px 0 0;
-    font-size: 12px;
-  }
-  .current-card .progress-track {
+.current-card .progress-track {
   display: flex;
+  height: 8px;
+  margin-top: 8px;
   overflow: hidden;
+  border-radius: 999px;
+  background: #454941;
 }
 
 .current-card .progress-track span {
   flex: 0 0 auto;
-  border-radius: 0;
+  background: var(--lime-color, #cbe86b);
   transition: width 1s linear;
 }
 
 .current-card .progress-track .progress-overtime {
   background: #ef4444;
 }
+
+.current-timer-caption {
+  margin: 6px 0 0;
+  font-size: 12px;
 }
