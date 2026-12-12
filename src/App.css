@@ -413,3 +413,27 @@ footer {
     grid-row: 3;
   }
 }
+
+.current-card .progress-track {
+  display: flex;
+  height: 8px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #454941;
+}
+
+.current-card .progress-track span {
+  flex: 0 0 auto;
+  background: var(--lime-color, #cbe86b);
+  transition: width 1s linear;
+}
+
+.current-card .progress-track .progress-overtime {
+  background: #ef4444;
+}
+
+.current-timer-caption {
+  margin: 6px 0 0;
+  font-size: 12px;
+}

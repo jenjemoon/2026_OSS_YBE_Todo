@@ -2,7 +2,10 @@ import React from 'react';
 import { categoryColors } from './categoryColors';
 import './App.css';
 
-function Todo({ id, todo, onToggle, onDelete, onEdit }) {
+function Todo({
+   id, todo, onToggle, onDelete, onEdit,
+   onStartTimer, timerBusy, elapsedSeconds,
+ }) {
 
 
   //백예원 - 오차율 수정 
@@ -80,6 +83,15 @@ function Todo({ id, todo, onToggle, onDelete, onEdit }) {
       </div>
 
       <div className='buttons'>
+        {!todo.completed && (
+          elapsedSeconds !== null ? (
+            <span>{Math.floor(elapsedSeconds / 60)}분 {elapsedSeconds % 60}초</span>
+        ) : ( 
+          <button type='button' onClick={() => onStartTimer(id)} disabled={timerBusy}>
+            시작
+          </button>
+          )
+        )}
         <button type='button' onClick={() => onToggle(id)}>
           {todo.completed ? 'Undo' : 'Complete'}
         </button>

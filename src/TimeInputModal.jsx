@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import './TimeInputModal.css';
-function TimeInputModal({ isOpen, onClose, onComplete, todo }) {
+import { useEffect } from 'react';
+function TimeInputModal({ isOpen, onClose, onComplete, todo , initialActualTime = ''}) {
   const [actualTime, setActualTime] = useState('');
+  useEffect(() => {
+      if (isOpen) setActualTime(initialActualTime);
+    }, [isOpen, initialActualTime]);
 
   const estimatedMinutes = Number(todo?.estimatedTime);
   const actualMinutes = Number(actualTime);
