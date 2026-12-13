@@ -104,6 +104,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    margin-inline-start: auto;
     gap: 12px;
     padding: 15px 20px;
     background-color: #ffffff;
@@ -142,6 +143,38 @@
     background-color: #DEE5ED;
     color: #5E5E5C;
     transition: 0.2s ease;
+}
+
+/* 다크 모드 버튼: 카테고리 칩 끝에 아이콘 + 글자 */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    background: #EEE8E2;
+    color: #353534;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.theme-toggle svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.theme-toggle:hover {
+    background: var(--blue-color);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
 }
 
 /* 화면이 좁아질 때 */

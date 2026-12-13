@@ -1,0 +1,242 @@
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-color: #17161B;
+  --card-color: #242229;
+  --black-color: #F4EEF3;
+  --text-color: #F4EEF3;
+  --sub-text-color: #BBB2BF;
+  --pink-color: #D8A8BC;
+  --blue-color: #A9BBD8;
+  --category-assignment: #A9BBDA;
+  --category-study: #D4A1BB;
+  --category-exercise: #B5C99A;
+  --category-other: #C8B8A7;
+  --dark-border: #3C3642;
+  --dark-control: #35303B;
+  --dark-blue-ink: #202735;
+  --dark-pink-ink: #35212C;
+
+  .dashboard-card,
+  #brand-name,
+  .header-stats {
+    background: var(--card-color);
+    border-color: var(--dark-border);
+    color: var(--text-color);
+  }
+
+  #brand-name,
+  .header-stats {
+    box-shadow: inset 0 0 0 1px var(--dark-border);
+  }
+
+  .header-date,
+  .heading-icon,
+  .time-label,
+  .remaining-count,
+  .empty-message,
+  .stats-empty,
+  .current-time span,
+  .todo-progress {
+    color: var(--sub-text-color);
+  }
+
+  .theme-toggle,
+  .stat-item,
+  .current-content > button,
+  .list-controls select,
+  .category-stats-controls select,
+  .list-tabs button,
+  .todo-item .buttons button,
+  .time-box {
+    background: var(--dark-control);
+    color: var(--text-color);
+  }
+
+  .theme-toggle:hover,
+  .stat-item.total,
+  .list-tabs button[aria-pressed="true"],
+  .stat-item:not(.total):hover,
+  .todo-item .buttons button:hover {
+    background: var(--blue-color);
+    color: var(--dark-blue-ink);
+  }
+
+  .current-card {
+    background: #2C2431;
+    border-color: #504054;
+  }
+
+  .current-card .current-content > button:last-child {
+    background: var(--pink-color);
+    color: var(--dark-pink-ink);
+  }
+
+  .current-title { color: #E1D2DF; }
+
+  .current-category {
+    background: #45384A;
+    color: #F0D9E6;
+  }
+
+  .current-card .progress-track,
+  .todo-progress-track { background: #453E4D; }
+
+  .current-card .progress-overtime { background: var(--pink-color); }
+
+  .savings-card {
+    background: #412E3B;
+    border-color: #644858;
+  }
+
+  .savings-card h2,
+  .savings-card .saving-number { color: #F4D8E4; }
+
+  .savings-card .saving-caption { color: #D8B9CB; }
+
+  .completion-card {
+    background: #293243;
+    border-color: #404F66;
+  }
+
+  .completion-ring {
+    background: conic-gradient(var(--blue-color) var(--completion), #455067 0);
+  }
+
+  .completion-ring::before { background: #293243; }
+  .completion-legend p { color: #D5DEED; }
+  .legend-completed { background: var(--blue-color); }
+  .legend-remaining { background: #748098; }
+
+  .add-card {
+    background: #B5C99A;
+    border-color: #B5C99A;
+    color: #232D1D;
+  }
+
+  .add-plus { background-color: #D0DCBD; }
+
+  .todo-item { border-color: var(--dark-border); }
+
+  .todo-item.is-selected {
+    background: #343847;
+    border-color: #4C536A;
+  }
+
+  .todo-item.is-selected .buttons .timer-action.start,
+  .todo-item .buttons .timer-action.start {
+    background: var(--blue-color);
+    color: var(--dark-blue-ink);
+  }
+
+  .todo-item .buttons .timer-action.resume {
+    background: var(--pink-color);
+    color: var(--dark-pink-ink);
+  }
+
+  .todo-item .buttons .timer-action.pause {
+    background: #5B4862;
+    color: var(--text-color);
+  }
+
+  .todo-item .todo-p,
+  .todo-item .time-value,
+  .todo-progress b,
+  .state-summary-item b { color: var(--text-color); }
+
+  .state-summary-item {
+    background: var(--dark-control);
+    color: var(--sub-text-color);
+  }
+
+  .state-summary-item.paused,
+  .state-chip.paused { color: #F0C8DF; }
+  .state-chip.paused { background: #493345; }
+
+  .state-chip.idle {
+    color: var(--sub-text-color);
+    border-color: #6B6171;
+  }
+
+  .state-running .todo-progress-track i { background: var(--blue-color); }
+  .stats-track { background: var(--dark-control); }
+
+  .time-comparison-card {
+    --comparison-track: var(--dark-control);
+    --comparison-over-text: #F0BFD3;
+    --comparison-under-text: #B9CBF0;
+  }
+
+  .comparison-counts span { background: var(--card-color); }
+
+  .add-todo-modal,
+  .time-modal-content {
+    background: var(--card-color);
+    color: var(--text-color);
+    border-color: var(--dark-border);
+  }
+
+  .add-todo-modal::backdrop,
+  .time-modal-overlay { background: rgb(0 0 0 / 60%); }
+
+  .add-todo-modal__field > label,
+  .add-todo-modal__categories legend,
+  .add-todo-modal__estimate .add-todo-modal__estimate-reason,
+  .time-modal-description,
+  #actual-time-hint { color: var(--sub-text-color); }
+
+  .add-todo-modal .add-todo-modal__title,
+  .add-todo-modal__category span,
+  .add-todo-modal__time,
+  .time-modal-input {
+    color: var(--text-color);
+    border-color: #6B6171;
+  }
+
+  .add-todo-modal__category input:checked + span {
+    background: color-mix(in srgb, var(--category-color) 15%, var(--card-color));
+    color: var(--category-color);
+    border-color: var(--category-color);
+  }
+
+  .add-todo-modal .add-todo-modal__close,
+  .add-todo-modal__stepper > button,
+  .add-todo-modal .add-todo-modal__subcategory-chip,
+  .time-modal-content .time-modal-actions button,
+  .time-modal-comparison {
+    background: var(--dark-control);
+    color: var(--text-color);
+    border-color: var(--dark-border);
+  }
+
+  .add-todo-modal__subcategory { color: var(--sub-text-color); }
+
+  .add-todo-modal .add-todo-modal__subcategory-chip:hover,
+  .add-todo-modal .add-todo-modal__subcategory-chip[aria-pressed="true"],
+  .add-todo-modal .add-todo-modal__estimate-action {
+    background: #384254;
+    color: #D5E2FA;
+    border-color: #556581;
+  }
+
+  .add-todo-modal__estimate [role="status"] { color: #B9CBF0; }
+
+  .add-todo-modal__error,
+  .add-todo-modal__estimate [role="alert"],
+  .add-todo-modal__time.is-invalid { color: #FFB4A4; }
+
+  .add-todo-modal .add-todo-modal__submit,
+  .time-modal-content .time-modal-actions button[type="submit"] {
+    background: var(--pink-color);
+    border-color: var(--pink-color);
+    color: var(--dark-pink-ink);
+  }
+
+  .add-todo-modal .add-todo-modal__submit[aria-disabled="true"] {
+    background: var(--dark-control);
+    color: var(--sub-text-color);
+  }
+
+  .time-modal-track { background: #494150; }
+  .time-modal-track > div { background: var(--blue-color); }
+  .time-modal-comparison-row--actual .time-modal-track > div { background: var(--pink-color); }
+}

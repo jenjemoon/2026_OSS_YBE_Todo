@@ -28,6 +28,18 @@ function Header({ todos = [], selectedCategory, onSelectCategory }) {
   const categories = [...categoryColors.keys()];
 
   const totalCount = todos.length;
+  const [isDark, setIsDark] = useState(() => document.documentElement.dataset.theme === 'dark');
+
+  function toggleTheme() {
+    const theme = isDark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    setIsDark(theme === 'dark');
+    try {
+      localStorage.setItem('ybe-theme', theme);
+    } catch {
+      // The current page can still switch themes without storage.
+    }
+  }
 
   return (
     <header className="dashboard-header">
@@ -138,6 +150,29 @@ function Header({ todos = [], selectedCategory, onSelectCategory }) {
           );
         })}
 
+        {/* 다크 모드 전환: 지금 모드를 아이콘 + 글자로 표시 */}
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={toggleTheme}
+          aria-pressed={isDark}
+          aria-label="다크 모드"
+          title={isDark ? '라이트 모드로 바꾸기' : '다크 모드로 바꾸기'}
+        >
+          {isDark ? (
+            /* 달 */
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+            </svg>
+          ) : (
+            /* 해 */
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+          )}
+          <span>{isDark ? '다크' : '라이트'}</span>
+        </button>
       </div>
     </header>
   );
