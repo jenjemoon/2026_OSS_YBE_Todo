@@ -3,15 +3,40 @@ footer {
     overflow: hidden;
 }
 
-footer p#copyright-text {
+/* 두 줄 푸터: 높이는 예전과 같은 100px */
+footer #copyright-text {
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
+    gap: 6px;
     height: 100px;
-    color: gray;
-    transition: 0.5s ease;
+    text-align: center;
 }
 
-footer p#copyright-text:hover {
-    transform: scale(1.1);
+footer #copyright-text p {
+    margin: 0;
+}
+
+/* 윗줄: 서비스 한 줄 소개 */
+.footer-tagline {
+    color: var(--text-color, #353534);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* 아랫줄: 원본 출처 */
+.footer-credit {
+    color: var(--sub-text-color, #5E5E5C);
+    font-size: 12px;
+}
+
+.footer-credit a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.footer-credit a:hover {
+    color: var(--text-color, #353534);
 }

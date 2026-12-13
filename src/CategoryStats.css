@@ -4,6 +4,17 @@
   background: #fff;
 }
 
+.category-stats .card-heading,
+.category-stats-controls {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-stats-controls {
+  display: flex;
+  align-items: center;
+}
+
 .category-total {
   color: var(--sub-text-color);
   font-size: 12px;
@@ -56,7 +67,7 @@
   height: 9px;
   overflow: hidden;
   border-radius: 99px;
-  background: #f0f1ec;
+  background: #EEE8E2;
 }
 
 .stats-fill {

@@ -7,15 +7,15 @@
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   /* 전체 테마 컬러 */
-  --bg-color: #F4F4EF;
+  --bg-color: #FFFBF0;
   --card-color: #FFFFFF;
 
-  --black-color: #222421;
-  --orange-color: #E98755;
-  --lime-color: #D7EF82;
+  --black-color: #6C6C6A;
+  --pink-color: #E8CCD7;
+  --blue-color: #DEE5ED;
 
-  --text-color: #292B27;
-  --sub-text-color: #85877F;
+  --text-color: #353534;
+  --sub-text-color: #5E5E5C;
 
   background: var(--bg-color);
   color: var(--text-color);
