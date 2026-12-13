@@ -63,6 +63,16 @@
   text-align: right;
 }
 
+.stats-difference {
+  min-width: 52px;
+  color: var(--sub);
+  font-size: 12px;
+  text-align: right;
+}
+
+.stats-difference.over { color: var(--over); }
+.stats-difference.under { color: var(--under); }
+
 .stats-track {
   height: 6px;
   overflow: hidden;
