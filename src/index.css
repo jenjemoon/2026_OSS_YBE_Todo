@@ -3,22 +3,71 @@
   padding: 0;
   box-sizing: border-box;
 }
+
+/* ===== 라이트 모드 색 ===== */
+/* 20261213 v3: 화면 전체가 아래 변수만 쓰도록 정리 (다크는 DarkTheme.css에서 같은 이름으로 덮어씀) */
 :root {
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: Inter, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  font-feature-settings: "tnum";
 
-  /* 전체 테마 컬러 */
-  --bg-color: #FFFBF0;
-  --card-color: #FFFFFF;
+  /* 바탕과 카드 */
+  --bg: #FAF7F0;
+  --surface: #FFFFFF;
+  --surface-2: #F2EDE6;      /* 버튼, 막대 바탕 */
+  --line: #EEE8E2;
 
+  /* 글자 */
+  --text: #2B2A28;
+  --sub: #6B6965;
+  --faint: #77746F;
+
+  /* 지금 하는 일 카드 */
+  --now-bg: #6C6C6A;
+  --now-text: #FFFFFF;
+  --now-sub: #E7E5E1;
+  --now-ctrl: rgba(255, 255, 255, 0.16);
+  --now-track: rgba(255, 255, 255, 0.22);
+  --now-fill: #FFFFFF;
+
+  /* 전체 실제 소요 시간 카드 */
+  --total-bg: #E8CCD7;
+  --total-text: #352B2F;
+  --total-sub: #5E4A53;
+
+  /* 새 할 일 카드 */
+  --add-bg: #B5C99A;
+  --add-text: #22291B;
+  --add-icon-bg: #22291B;
+  --add-icon-text: #F2F6EC;
+
+  /* 강조 (선택된 탭, 주요 버튼) */
+  --solid-bg: #2B2A28;
+  --solid-text: #FFFFFF;
+  --accent: #C98FA6;
+
+  /* 늦음 / 빠름 */
+  --over: #9A5A70;
+  --under: #4E6580;
+  --over-bar: #E8CCD7;
+  --under-bar: #BCC9D8;
+
+  /* 카테고리 */
+  --category-assignment: #566780;
+  --category-study: #A0607A;
+  --category-exercise: #7C8C6A;
+  --category-other: #8A8782;
+
+  /* 예전 이름 (모달 등에서 사용 중) */
+  --bg-color: var(--bg);
+  --card-color: var(--surface);
   --black-color: #6C6C6A;
   --pink-color: #E8CCD7;
   --blue-color: #DEE5ED;
+  --text-color: var(--text);
+  --sub-text-color: var(--sub);
 
-  --text-color: #353534;
-  --sub-text-color: #5E5E5C;
-
-  background: var(--bg-color);
-  color: var(--text-color);
+  background: var(--bg);
+  color: var(--text);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -27,7 +76,7 @@
 body {
   min-width: 320px;
   min-height: 100vh;
-  background: var(--bg-color);
+  background: var(--bg);
 }
 
 button, input, select {

@@ -1,15 +1,15 @@
 .time-comparison-card {
-  --comparison-track: #EEE8E2;
-  --comparison-over-text: #785463;
-  --comparison-under-text: #566780;
+  --comparison-track: var(--surface-2);
+  --comparison-over-text: var(--over);
+  --comparison-under-text: var(--under);
   --comparison-columns: minmax(90px, 1fr) minmax(0, 1.45fr) 52px;
   min-width: 0;
-  background: #fff;
+  background: var(--surface);
 }
 
 .comparison-meta {
-  color: var(--sub-text-color);
-  font-size: 11px;
+  color: var(--sub);
+  font-size: 12px;
   text-align: right;
 }
 
@@ -18,9 +18,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 16px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--comparison-track);
+  padding: 0 0 6px;
+  color: var(--sub);
   font-size: 12px;
 }
 
@@ -30,13 +29,15 @@
 }
 
 .comparison-total strong {
-  font-size: 25px;
-  line-height: 1.15;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
 .comparison-total span,
 .comparison-task span {
-  color: var(--sub-text-color);
+  color: var(--sub);
 }
 
 .time-comparison-card .over {
@@ -55,11 +56,11 @@
 }
 
 .comparison-counts span {
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface-2);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .comparison-list {
@@ -85,6 +86,7 @@
 
 .comparison-task strong {
   font-size: 13px;
+  font-weight: 500;
 }
 
 .comparison-task span,
@@ -94,36 +96,36 @@
 
 .comparison-track {
   position: relative;
-  height: 26px;
-  border-radius: 5px;
-  background: var(--comparison-track);
+  height: 20px;
+  border-radius: 0;
+  background: transparent;
 }
 
 .comparison-track::after {
   position: absolute;
-  inset: -4px auto -4px 50%;
-  width: 2px;
+  inset: 0 auto 0 50%;
+  width: 1px;
   transform: translateX(-50%);
-  background: var(--sub-text-color);
+  background: var(--faint);
   content: '';
 }
 
 .comparison-bar {
   position: absolute;
-  top: 5px;
-  height: 16px;
+  top: 6px;
+  height: 8px;
 }
 
 .comparison-bar.over {
   left: 50%;
   border-radius: 0 999px 999px 0;
-  background: var(--pink-color);
+  background: var(--over-bar);
 }
 
 .comparison-bar.under {
   right: 50%;
   border-radius: 999px 0 0 999px;
-  background: var(--blue-color);
+  background: var(--under-bar);
 }
 
 .comparison-result {
@@ -136,8 +138,8 @@
 
 .comparison-axis {
   margin-top: 8px;
-  color: var(--sub-text-color);
-  font-size: 10px;
+  color: var(--faint);
+  font-size: 11px;
 }
 
 .comparison-axis > div {
@@ -148,7 +150,8 @@
 }
 
 .comparison-axis strong {
-  color: var(--text-color);
+  color: var(--sub);
+  font-weight: 500;
 }
 
 .comparison-axis span:last-child {
@@ -160,20 +163,20 @@
   justify-content: flex-end;
   margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px solid var(--comparison-track);
+  border-top: 1px solid var(--line);
 }
 
 .comparison-footer button {
   border: 0;
   background: transparent;
-  color: var(--sub-text-color);
+  color: var(--sub);
   font-size: 12px;
   text-decoration: underline;
 }
 
 .comparison-empty {
   padding: 28px 8px;
-  color: var(--sub-text-color);
+  color: var(--faint);
   font-size: 13px;
   line-height: 1.6;
   text-align: center;

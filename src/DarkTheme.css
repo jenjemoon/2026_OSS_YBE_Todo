@@ -1,0 +1,128 @@
+/* ===== 다크 모드 색 · Gondola 모노톤 =====
+   20261213 v3: 레퍼런스 Gondola #170E0F · Armadillo #4C443C · Chicago #5E5A56 · Tapa #7F7671 · Dawn #9C9996
+   대시보드는 index.css와 같은 변수 이름만 바꿔 끼우면 됨 */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #120B0C;
+  --surface: #1C1516;
+  --surface-2: #2B2322;
+  --line: #2A2120;
+
+  --text: #EDE8E3;
+  --sub: #A8A39F;
+  --faint: #8A837E;
+
+  --now-bg: #4C443C;
+  --now-text: #EDE8E3;
+  --now-sub: #D0C8C0;
+  --now-ctrl: rgba(237, 232, 227, 0.12);
+  --now-track: rgba(237, 232, 227, 0.16);
+  --now-fill: #EDE8E3;
+
+  --total-bg: #5E5A56;
+  --total-text: #F4F0EC;
+  --total-sub: #DDD7D1;
+
+  --add-bg: #9C9996;
+  --add-text: #120B0C;
+  --add-icon-bg: #120B0C;
+  --add-icon-text: #EDE8E3;
+
+  --solid-bg: #EDE8E3;
+  --solid-text: #120B0C;
+  --accent: #C98FA6;
+
+  --over: #D9B3BE;
+  --under: #B7C0CC;
+  --over-bar: #C9A9A6;
+  --under-bar: #A9B4C2;
+
+  --category-assignment: #A9B4C2;
+  --category-study: #C9A9A6;
+  --category-exercise: #A7AE94;
+  --category-other: #9C9996;
+
+  --bg-color: var(--bg);
+  --card-color: var(--surface);
+  --black-color: #EDE8E3;
+  --pink-color: #C9A9A6;
+  --blue-color: #A9B4C2;
+  --text-color: var(--text);
+  --sub-text-color: var(--sub);
+}
+
+/* ===== 다크 모드 · 할 일 추가 창 / 완료 창 (모양은 그대로, 색만) ===== */
+:root[data-theme="dark"] {
+  .add-todo-modal,
+  .time-modal-content {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--line);
+  }
+
+  .add-todo-modal::backdrop,
+  .time-modal-overlay { background: rgb(0 0 0 / 60%); }
+
+  .add-todo-modal__field > label,
+  .add-todo-modal__categories legend,
+  .add-todo-modal__estimate .add-todo-modal__estimate-reason,
+  .time-modal-description,
+  #actual-time-hint { color: var(--sub); }
+
+  .add-todo-modal .add-todo-modal__title,
+  .add-todo-modal__category span,
+  .add-todo-modal__time,
+  .time-modal-input {
+    color: var(--text);
+    border-color: #4A403D;
+  }
+
+  .add-todo-modal__category input:checked + span {
+    background: color-mix(in srgb, var(--category-color) 15%, var(--surface));
+    color: var(--category-color);
+    border-color: var(--category-color);
+  }
+
+  .add-todo-modal .add-todo-modal__close,
+  .add-todo-modal__stepper > button,
+  .add-todo-modal .add-todo-modal__subcategory-chip,
+  .time-modal-content .time-modal-actions button,
+  .time-modal-comparison {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--line);
+  }
+
+  .add-todo-modal__subcategory { color: var(--sub); }
+
+  .add-todo-modal .add-todo-modal__subcategory-chip:hover,
+  .add-todo-modal .add-todo-modal__subcategory-chip[aria-pressed="true"],
+  .add-todo-modal .add-todo-modal__estimate-action {
+    background: #4C443C;
+    color: var(--text);
+    border-color: #5E5A56;
+  }
+
+  .add-todo-modal__estimate [role="status"] { color: var(--under); }
+
+  .add-todo-modal__error,
+  .add-todo-modal__estimate [role="alert"],
+  .add-todo-modal__time.is-invalid { color: #F0B4A6; }
+
+  .add-todo-modal .add-todo-modal__submit,
+  .time-modal-content .time-modal-actions button[type="submit"] {
+    background: var(--solid-bg);
+    border-color: var(--solid-bg);
+    color: var(--solid-text);
+  }
+
+  .add-todo-modal .add-todo-modal__submit[aria-disabled="true"] {
+    background: var(--surface-2);
+    color: var(--sub);
+  }
+
+  .time-modal-track { background: var(--surface-2); }
+  .time-modal-track > div { background: var(--under-bar); }
+  .time-modal-comparison-row--actual .time-modal-track > div { background: var(--over-bar); }
+}
