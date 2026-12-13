@@ -4,6 +4,15 @@
  <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>React To-Do Project</title>
+    <script>
+      try {
+        if (localStorage.getItem('ybe-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch {
+        // Use the default theme when storage is unavailable.
+      }
+    </script>
     <meta name="theme-color" content="#141414">
     <meta name="author" content="Zikreddin">
     <meta name="keywords" content="To-Do, HTML, CSS, JS, React, Grid, Flex, Flexbox">
