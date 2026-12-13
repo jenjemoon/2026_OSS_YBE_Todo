@@ -8,17 +8,11 @@ import TimeInputModal from './TimeInputModal';
 import AddTodoModal from './AddTodoModal';
 import Icon from './Icon';
 import WeeklyReview from './WeeklyReview';
+import { completeMeasuredTask, getElapsedMs, isMeasuredDuration, reopenMeasuredTask } from './timeEstimate';
 // 경과 시간을 짧게: 1분 미만은 초, 그 이상은 분
 function formatElapsedShort(ms) {
   const seconds = Math.floor(ms / 1000);
   return seconds < 60 ? `${seconds}초` : `${Math.floor(seconds / 60)}분`;
-}
-
-function getElapsedMs(timer, now) {
-  if (!timer) return 0;
-  if(timer.startedAt === null) return timer.accumulatedMs;
-
-  return timer.accumulatedMs + Math.max(0, now - timer.startedAt);
 }
 
 function normalizeTodoDate(value) {
@@ -63,7 +57,9 @@ function loadTodos() {
 function loadTimer() {
   try {
     const saved = JSON.parse(localStorage.getItem("timer"));
-    if (saved && typeof saved.todoId === 'string' && Number.isFinite(saved.accumulatedMs)) {
+    if (saved && typeof saved.todoId === 'string'
+      && (saved.accumulatedMs === 0 || isMeasuredDuration(saved.accumulatedMs))
+      && (saved.startedAt === null || (isMeasuredDuration(saved.startedAt) && saved.startedAt <= Date.now()))) {
       return saved;
     }
   } catch {
@@ -100,7 +96,10 @@ function App() {
 
   // 20261212 타이머 상태 추가 -경빈
   // 20261213 일시정지한 시간은 할 일의 elapsedMs에 저장 (새로고침해도 남음)
-  const [timer, setTimer] = useState(loadTimer);
+  const [timer, setTimer] = useState(() => {
+    const saved = loadTimer();
+    return todos.some((todo) => todo.id === saved?.todoId && !todo.completed) ? saved : null;
+  });
   const [now, setNow] = useState(Date.now);
   const [focusedTodoId, setFocusedTodoId] = useState(null);
   const [toast, setToast] = useState(null);
@@ -140,6 +139,7 @@ function App() {
   // 삭제를 id 기준으로 바꿈
   //const deleteTodo = (index) => {
   const deleteTodo = (todoId) => {
+    setToast(null);
     //const newList = todos.filter((_, id) => index !== id);
     //setTodos(newList);
        // deleteTodo 안에서는 삭제 대상 todoId 사용
@@ -176,9 +176,7 @@ function App() {
       setTodos((prevTodos) =>
         prevTodos.map((todo) =>
           todo.id === todoId
-            ? {
-              ...todo, completed: false, actualTime: null, completedAt: null
-            }
+            ? reopenMeasuredTask(todo)
             : todo
         )
       );
@@ -189,32 +187,25 @@ function App() {
 
     // 타이머 완료 모달에 측정 시간 넘기기.
     // 20261212 경빈
-    const todoTimer = timer?.todoId === todoId
-      ? timer
-      : selectedTodo.elapsedMs > 0
-        ? { startedAt: null, accumulatedMs: selectedTodo.elapsedMs }
-        : null;
-    const measureMinutes = todoTimer
-      ? Math.max(1, Math.ceil(getElapsedMs(todoTimer, Date.now()) / 60_000))
-      : null;
-
-    setSuggestedActualTime(
-      measureMinutes !== null && measureMinutes <= 999 ? String(measureMinutes) : ''
-    );    setIsModalOpen(true);
+    const elapsedMs = timer?.todoId === todoId ? getElapsedMs(timer, Date.now()) : selectedTodo.elapsedMs;
+    setPendingElapsedMs(isMeasuredDuration(elapsedMs) ? elapsedMs : 0);
+    setIsModalOpen(true);
   };
   //  경빈 Id리팩토링 수정
   // 20261204 실제 시간 입력 후 완료 처리 바꿈
 
   const completeTodo = (actualTime) => {
+    if (selectedTodoId === null) return;
     const completedAt = new Date().toISOString();
     setTodos((prevTodos) =>
       prevTodos.map((todo) =>
         todo.id === selectedTodoId
-          ? { ...todo, completed: true, actualTime, elapsedMs: 0, completedAt }
+          ? completeMeasuredTask(todo, actualTime, pendingElapsedMs, completedAt)
           : todo
       )
     );
     if (timer?.todoId === selectedTodoId) setTimer(null);
+    setToast(null);
     setIsModalOpen(false);
     setSelectedTodoId(null);
   };
@@ -359,7 +350,9 @@ function App() {
     ? (overtimeSeconds / barTotalSeconds) * 100
     : 0;
 
-  const [suggestedActualTime, setSuggestedActualTime] = useState('');
+  const [pendingElapsedMs, setPendingElapsedMs] = useState(0);
+  const measuredMinutes = Math.ceil(pendingElapsedMs / 60_000);
+  const suggestedActualTime = measuredMinutes > 0 && measuredMinutes <= 999 ? String(measuredMinutes) : '';
 
   useEffect(() => {
     if (!timer || timer.startedAt === null) return;
@@ -385,7 +378,7 @@ function App() {
   const saveElapsed = (todoId, elapsedMs) => {
     setTodos((prevTodos) =>
       prevTodos.map((todo) =>
-        todo.id === todoId ? { ...todo, elapsedMs } : todo
+        todo.id === todoId && !todo.completed ? { ...todo, elapsedMs } : todo
       )
     );
   };
@@ -399,7 +392,9 @@ function App() {
 
     const startedAt = Date.now();
     const targetTodo = todos.find((todo) => todo.id === todoId);
-    const targetElapsedMs = targetTodo?.elapsedMs ?? 0;
+    if (!targetTodo || targetTodo.completed) return;
+    const targetElapsedMs = isMeasuredDuration(targetTodo.elapsedMs) ? targetTodo.elapsedMs : 0;
+    setToast(null);
 
     if (timer) {
       const pausedMs = getElapsedMs(timer, startedAt);
@@ -429,6 +424,7 @@ function App() {
   // 제목 클릭: 그 일을 "지금 하는 일"로 보기 (진행 중이던 일은 일시정지)
   const focusTodo = (todoId) => {
     if (timer?.todoId === todoId) return;
+    setToast(null);
 
     const timeStamp = Date.now();
 
@@ -446,6 +442,7 @@ function App() {
 
   const toggleTimerPause = () => {
     if (!timer) return;
+    setToast(null);
 
     const timestamp = Date.now();
     setNow(timestamp);
@@ -631,6 +628,7 @@ function App() {
           onAdd={isEditModalOpen ? saveEditTodo : addTodo}
           onClose={isEditModalOpen ? closeEditModal : () => setIsAddModalOpen(false)}
           editingTodo={selectedEditTodo}
+          todos={todos}
         />
 
         {/* 다른 일을 시작해서 자동 일시정지됐을 때 알림 */}

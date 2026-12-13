@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import CategoryStats from './Categorystats';
 import TimeComparison from './Timecomparison';
+import { categoryColors } from './categoryColors';
+import { buildReviewBuckets } from './reviewBuckets';
 import './WeeklyReview.css';
 
 const PERIODS = { day: '일간', week: '주간', month: '월간' };
-const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
 const AI_REVIEW_CACHE_KEY = 'ybe-period-ai-reviews';
 
 function loadAiReviews() {
@@ -97,6 +98,54 @@ function formatMinutes(minutes) {
   return hours ? `${hours}시간 ${remainder}분` : `${minutes}분`;
 }
 
+function ReviewChart({ buckets, period }) {
+  const maxMinutes = Math.max(...buckets.map(({ minutes }) => minutes));
+  const [selectedIndex, setSelectedIndex] = useState(null);
+  const activeIndex = selectedIndex ?? buckets.findIndex(({ minutes }) => minutes === maxMinutes);
+  const selected = buckets[activeIndex];
+  const groupLabel = period === 'week' ? '요일별 실제 소요 시간' : '월간 구간별 실제 소요 시간';
+
+  return (
+    <div className="review-chart">
+      <ul className="review-bars" aria-label={groupLabel}>
+        {buckets.map(({ label, minutes, categoryMinutes }, index) => (
+          <li key={label}>
+            <button
+              type="button"
+              className="review-bar"
+              aria-label={`${label} 총 ${minutes}분`}
+              aria-pressed={index === activeIndex}
+              onClick={() => setSelectedIndex(index)}
+            >
+              <span>{minutes}분</span>
+              <span className="review-bar-track" aria-hidden="true">
+                {[...categoryMinutes].filter(([, time]) => time > 0).map(([category, time]) => (
+                  <span key={category} style={{
+                    height: `${(time / maxMinutes) * 100}%`,
+                    backgroundColor: categoryColors.get(category),
+                  }} />
+                ))}
+              </span>
+              <span>{label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="review-chart-detail" aria-live="polite">
+        <strong>{selected.label}{period === 'week' ? '요일' : ''} · 총 {formatMinutes(selected.minutes)}</strong>
+        <ul className="review-chart-categories" aria-label="카테고리별 실제 소요 시간">
+          {[...selected.categoryMinutes].map(([category, minutes]) => (
+            <li key={category}>
+              <i aria-hidden="true" style={{ backgroundColor: categoryColors.get(category) }} />
+              {category} <span>{minutes}분</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function WeeklyReview({ todos, categories }) {
   const [period, setPeriod] = useState('week');
   const [offset, setOffset] = useState(0);
@@ -137,21 +186,7 @@ function WeeklyReview({ todos, categories }) {
   });
   const reviewSignature = `${start.toISOString()}:${aiPayload}`;
 
-  const bucketCount = period === 'week' ? 7 : Math.ceil(lastDay.getDate() / 7);
-  const buckets = Array.from({ length: period === 'day' ? 0 : bucketCount }, (_, index) => ({
-    label: period === 'week'
-      ? WEEKDAYS[index]
-      : `${index * 7 + 1}–${Math.min((index + 1) * 7, lastDay.getDate())}일`,
-    minutes: 0,
-  }));
-  if (buckets.length) {
-    for (const todo of completed) {
-      const date = new Date(todo.completedAt);
-      const index = period === 'week' ? (date.getDay() + 6) % 7 : Math.floor((date.getDate() - 1) / 7);
-      buckets[index].minutes += Number(todo.actualTime);
-    }
-  }
-  const maxMinutes = Math.max(1, ...buckets.map((bucket) => bucket.minutes));
+  const buckets = buildReviewBuckets(completed, period, lastDay.getDate(), [...categoryColors.keys()]);
 
   return (
     <section className="analysis-section" aria-labelledby="analysis-heading">
@@ -212,17 +247,7 @@ function WeeklyReview({ todos, categories }) {
             </div>
 
             {buckets.length > 0 && (
-              <ul className="review-bars" aria-label={period === 'week' ? '요일별 실제 소요 시간' : '월간 구간별 실제 소요 시간'}>
-                {buckets.map(({ label, minutes }) => (
-                  <li className="review-bar" key={label} aria-label={`${label} ${minutes}분`}>
-                    <span>{minutes > 0 ? `${minutes}분` : ''}</span>
-                    <span className="review-bar-track" aria-hidden="true">
-                      <span style={{ height: `${(minutes / maxMinutes) * 100}%` }} />
-                    </span>
-                    <span>{label}</span>
-                  </li>
-                ))}
-              </ul>
+              <ReviewChart key={`${period}:${offset}`} buckets={buckets} period={period} />
             )}
           </div>
         )}
