@@ -1,178 +1,64 @@
+/* ===== 다크 모드 색 · Gondola 모노톤 =====
+   20261213 v3: 레퍼런스 Gondola #170E0F · Armadillo #4C443C · Chicago #5E5A56 · Tapa #7F7671 · Dawn #9C9996
+   대시보드는 index.css와 같은 변수 이름만 바꿔 끼우면 됨 */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg-color: #17161B;
-  --card-color: #242229;
-  --black-color: #F4EEF3;
-  --text-color: #F4EEF3;
-  --sub-text-color: #BBB2BF;
-  --pink-color: #D8A8BC;
-  --blue-color: #A9BBD8;
-  --category-assignment: #A9BBDA;
-  --category-study: #D4A1BB;
-  --category-exercise: #B5C99A;
-  --category-other: #C8B8A7;
-  --dark-border: #3C3642;
-  --dark-control: #35303B;
-  --dark-blue-ink: #202735;
-  --dark-pink-ink: #35212C;
 
-  .dashboard-card,
-  #brand-name,
-  .header-stats {
-    background: var(--card-color);
-    border-color: var(--dark-border);
-    color: var(--text-color);
-  }
+  --bg: #120B0C;
+  --surface: #1C1516;
+  --surface-2: #2B2322;
+  --line: #2A2120;
 
-  #brand-name,
-  .header-stats {
-    box-shadow: inset 0 0 0 1px var(--dark-border);
-  }
+  --text: #EDE8E3;
+  --sub: #A8A39F;
+  --faint: #8A837E;
 
-  .header-date,
-  .heading-icon,
-  .time-label,
-  .remaining-count,
-  .empty-message,
-  .stats-empty,
-  .current-time span,
-  .todo-progress {
-    color: var(--sub-text-color);
-  }
+  --now-bg: #4C443C;
+  --now-text: #EDE8E3;
+  --now-sub: #D0C8C0;
+  --now-ctrl: rgba(237, 232, 227, 0.12);
+  --now-track: rgba(237, 232, 227, 0.16);
+  --now-fill: #EDE8E3;
 
-  .theme-toggle,
-  .stat-item,
-  .current-content > button,
-  .list-controls select,
-  .category-stats-controls select,
-  .list-tabs button,
-  .todo-item .buttons button,
-  .time-box {
-    background: var(--dark-control);
-    color: var(--text-color);
-  }
+  --total-bg: #5E5A56;
+  --total-text: #F4F0EC;
+  --total-sub: #DDD7D1;
 
-  .theme-toggle:hover,
-  .stat-item.total,
-  .list-tabs button[aria-pressed="true"],
-  .stat-item:not(.total):hover,
-  .todo-item .buttons button:hover {
-    background: var(--blue-color);
-    color: var(--dark-blue-ink);
-  }
+  --add-bg: #9C9996;
+  --add-text: #120B0C;
+  --add-icon-bg: #120B0C;
+  --add-icon-text: #EDE8E3;
 
-  .current-card {
-    background: #2C2431;
-    border-color: #504054;
-  }
+  --solid-bg: #EDE8E3;
+  --solid-text: #120B0C;
+  --accent: #C98FA6;
 
-  .current-card .current-content > button:last-child {
-    background: var(--pink-color);
-    color: var(--dark-pink-ink);
-  }
+  --over: #D9B3BE;
+  --under: #B7C0CC;
+  --over-bar: #C9A9A6;
+  --under-bar: #A9B4C2;
 
-  .current-title { color: #E1D2DF; }
+  --category-assignment: #A9B4C2;
+  --category-study: #C9A9A6;
+  --category-exercise: #A7AE94;
+  --category-other: #9C9996;
 
-  .current-category {
-    background: #45384A;
-    color: #F0D9E6;
-  }
+  --bg-color: var(--bg);
+  --card-color: var(--surface);
+  --black-color: #EDE8E3;
+  --pink-color: #C9A9A6;
+  --blue-color: #A9B4C2;
+  --text-color: var(--text);
+  --sub-text-color: var(--sub);
+}
 
-  .current-card .progress-track,
-  .todo-progress-track { background: #453E4D; }
-
-  .current-card .progress-overtime { background: var(--pink-color); }
-
-  .savings-card {
-    background: #412E3B;
-    border-color: #644858;
-  }
-
-  .savings-card h2,
-  .savings-card .saving-number { color: #F4D8E4; }
-
-  .savings-card .saving-caption { color: #D8B9CB; }
-
-  .completion-card {
-    background: #293243;
-    border-color: #404F66;
-  }
-
-  .completion-ring {
-    background: conic-gradient(var(--blue-color) var(--completion), #455067 0);
-  }
-
-  .completion-ring::before { background: #293243; }
-  .completion-legend p { color: #D5DEED; }
-  .legend-completed { background: var(--blue-color); }
-  .legend-remaining { background: #748098; }
-
-  .add-card {
-    background: #B5C99A;
-    border-color: #B5C99A;
-    color: #232D1D;
-  }
-
-  .add-plus { background-color: #D0DCBD; }
-
-  .todo-item { border-color: var(--dark-border); }
-
-  .todo-item.is-selected {
-    background: #343847;
-    border-color: #4C536A;
-  }
-
-  .todo-item.is-selected .buttons .timer-action.start,
-  .todo-item .buttons .timer-action.start {
-    background: var(--blue-color);
-    color: var(--dark-blue-ink);
-  }
-
-  .todo-item .buttons .timer-action.resume {
-    background: var(--pink-color);
-    color: var(--dark-pink-ink);
-  }
-
-  .todo-item .buttons .timer-action.pause {
-    background: #5B4862;
-    color: var(--text-color);
-  }
-
-  .todo-item .todo-p,
-  .todo-item .time-value,
-  .todo-progress b,
-  .state-summary-item b { color: var(--text-color); }
-
-  .state-summary-item {
-    background: var(--dark-control);
-    color: var(--sub-text-color);
-  }
-
-  .state-summary-item.paused,
-  .state-chip.paused { color: #F0C8DF; }
-  .state-chip.paused { background: #493345; }
-
-  .state-chip.idle {
-    color: var(--sub-text-color);
-    border-color: #6B6171;
-  }
-
-  .state-running .todo-progress-track i { background: var(--blue-color); }
-  .stats-track { background: var(--dark-control); }
-
-  .time-comparison-card {
-    --comparison-track: var(--dark-control);
-    --comparison-over-text: #F0BFD3;
-    --comparison-under-text: #B9CBF0;
-  }
-
-  .comparison-counts span { background: var(--card-color); }
-
+/* ===== 다크 모드 · 할 일 추가 창 / 완료 창 (모양은 그대로, 색만) ===== */
+:root[data-theme="dark"] {
   .add-todo-modal,
   .time-modal-content {
-    background: var(--card-color);
-    color: var(--text-color);
-    border-color: var(--dark-border);
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--line);
   }
 
   .add-todo-modal::backdrop,
@@ -182,18 +68,18 @@
   .add-todo-modal__categories legend,
   .add-todo-modal__estimate .add-todo-modal__estimate-reason,
   .time-modal-description,
-  #actual-time-hint { color: var(--sub-text-color); }
+  #actual-time-hint { color: var(--sub); }
 
   .add-todo-modal .add-todo-modal__title,
   .add-todo-modal__category span,
   .add-todo-modal__time,
   .time-modal-input {
-    color: var(--text-color);
-    border-color: #6B6171;
+    color: var(--text);
+    border-color: #4A403D;
   }
 
   .add-todo-modal__category input:checked + span {
-    background: color-mix(in srgb, var(--category-color) 15%, var(--card-color));
+    background: color-mix(in srgb, var(--category-color) 15%, var(--surface));
     color: var(--category-color);
     border-color: var(--category-color);
   }
@@ -203,40 +89,40 @@
   .add-todo-modal .add-todo-modal__subcategory-chip,
   .time-modal-content .time-modal-actions button,
   .time-modal-comparison {
-    background: var(--dark-control);
-    color: var(--text-color);
-    border-color: var(--dark-border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--line);
   }
 
-  .add-todo-modal__subcategory { color: var(--sub-text-color); }
+  .add-todo-modal__subcategory { color: var(--sub); }
 
   .add-todo-modal .add-todo-modal__subcategory-chip:hover,
   .add-todo-modal .add-todo-modal__subcategory-chip[aria-pressed="true"],
   .add-todo-modal .add-todo-modal__estimate-action {
-    background: #384254;
-    color: #D5E2FA;
-    border-color: #556581;
+    background: #4C443C;
+    color: var(--text);
+    border-color: #5E5A56;
   }
 
-  .add-todo-modal__estimate [role="status"] { color: #B9CBF0; }
+  .add-todo-modal__estimate [role="status"] { color: var(--under); }
 
   .add-todo-modal__error,
   .add-todo-modal__estimate [role="alert"],
-  .add-todo-modal__time.is-invalid { color: #FFB4A4; }
+  .add-todo-modal__time.is-invalid { color: #F0B4A6; }
 
   .add-todo-modal .add-todo-modal__submit,
   .time-modal-content .time-modal-actions button[type="submit"] {
-    background: var(--pink-color);
-    border-color: var(--pink-color);
-    color: var(--dark-pink-ink);
+    background: var(--solid-bg);
+    border-color: var(--solid-bg);
+    color: var(--solid-text);
   }
 
   .add-todo-modal .add-todo-modal__submit[aria-disabled="true"] {
-    background: var(--dark-control);
-    color: var(--sub-text-color);
+    background: var(--surface-2);
+    color: var(--sub);
   }
 
-  .time-modal-track { background: #494150; }
-  .time-modal-track > div { background: var(--blue-color); }
-  .time-modal-comparison-row--actual .time-modal-track > div { background: var(--pink-color); }
+  .time-modal-track { background: var(--surface-2); }
+  .time-modal-track > div { background: var(--under-bar); }
+  .time-modal-comparison-row--actual .time-modal-track > div { background: var(--over-bar); }
 }

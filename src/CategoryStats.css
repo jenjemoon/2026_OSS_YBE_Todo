@@ -1,7 +1,7 @@
 /* 카테고리별 실제 소요 시간 분석 */
 .category-stats {
   min-width: 0;
-  background: #fff;
+  background: var(--surface);
 }
 
 .category-stats .card-heading,
@@ -16,15 +16,15 @@
 }
 
 .category-total {
-  color: var(--sub-text-color);
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .stats-list {
   display: grid;
-  gap: 17px;
-  padding: 4px 0;
+  gap: 14px;
+  padding: 2px 0;
 }
 
 .stats-row {
@@ -36,8 +36,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--text-color);
-  font-size: 12px;
+  color: var(--text);
+  font-size: 13px;
 }
 
 .stats-category-dot {
@@ -49,25 +49,25 @@
 
 .stats-row-heading strong {
   min-width: 34px;
-  font-weight: 650;
+  font-weight: 500;
 }
 
 .stats-time {
   margin-left: auto;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .stats-percentage {
   width: 38px;
-  color: var(--sub-text-color);
+  color: var(--sub);
   text-align: right;
 }
 
 .stats-track {
-  height: 9px;
+  height: 6px;
   overflow: hidden;
   border-radius: 99px;
-  background: #EEE8E2;
+  background: var(--surface-2);
 }
 
 .stats-fill {
@@ -79,7 +79,7 @@
 
 .stats-empty {
   padding: 24px 4px;
-  color: var(--sub-text-color);
+  color: var(--faint);
   font-size: 13px;
   line-height: 1.6;
   text-align: center;

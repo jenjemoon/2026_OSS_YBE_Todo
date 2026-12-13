@@ -1,15 +1,19 @@
+/* ===== 20261213 v3 대시보드 스타일 =====
+   색은 전부 index.css(라이트) / DarkTheme.css(다크)의 변수만 사용
+   테두리·그림자 대신 명도 차이로 카드 구분, 핵심 숫자는 크게 */
+
 /* ===== 전체 레이아웃 ===== */
 .dashboard {
   width: 95%;
   max-width: 1180px;
-  margin: 16px auto;
-  color: var(--text-color);
+  margin: 8px auto 24px;
+  color: var(--text);
 }
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
 }
 
 footer {
@@ -19,42 +23,68 @@ footer {
 /* ===== 카드 공통 ===== */
 .dashboard-card {
   min-width: 0;
-  padding: 16px 18px;
-  border: 1px solid #EEE8E2;
-  border-radius: 18px;
-  background: white;
+  padding: 22px 24px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
 }
 
 .card-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* 카드 제목: 작고 연한 라벨 */
+.card-heading h2,
+.card-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sub);
+}
+
+.card-label {
+  justify-content: space-between;
   margin-bottom: 12px;
 }
 
-.card-heading h2 {
-  display: flex;
+.card-label-title {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-size: 16px;
-  color: var(--text-color);
-  margin: 0;
+  gap: 8px;
 }
 
-.heading-icon {
-  font-size: 20px;
-  color: #5E5E5C;
+.card-label b {
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* 핵심 숫자 */
+.big-number {
+  font-size: 52px;
+  font-weight: 600;
   line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.big-number small {
+  margin-left: 10px;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 /* ===== 카드 위치 ===== */
-.current-card {
-  grid-column: span 7;
-}
-
-.savings-card {
-  grid-column: span 5;
-}
+.current-card { grid-column: span 7; }
+.savings-card { grid-column: span 5; }
 
 .remaining-card {
   grid-column: 1 / span 8;
@@ -77,389 +107,338 @@ footer {
   grid-row: 4;
 }
 
-/* ===== 진행 중인 할 일 ===== */
+/* ===== 지금 하는 일 ===== */
 .current-card {
-  background: var(--black-color);
-  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--now-bg);
+  color: var(--now-text);
 }
 
-.current-card h2,
-.current-card .heading-icon {
-  color: white;
+.current-card .card-label {
+  margin: 0;
+  color: var(--now-sub);
 }
 
-.current-content {
-  position: relative;
-  padding: 10px;
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: live-blink 1.2s infinite;
+}
+
+@keyframes live-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0.25; }
 }
 
 .current-title {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: #d5d7d0;
+  font-size: 15px;
+  color: var(--now-sub);
+}
+
+.current-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.current-card .big-number {
+  font-size: 60px;
+}
+
+.current-card .big-number small {
+  color: var(--now-sub);
+}
+
+.current-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-ghost,
+.btn-solid {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
   font-size: 14px;
+  font-weight: 600;
 }
 
-.current-time {
-  margin-top: 7px;
-  font-size: 29px;
-  font-weight: bold;
+.btn-ghost {
+  background: var(--now-ctrl);
+  color: var(--now-text);
 }
 
-.current-time span {
-  font-size: 13px;
-  color: #b6b9af;
+.btn-solid {
+  background: var(--now-fill);
+  color: var(--now-bg);
 }
 
-.current-content > button ~ button {
-  margin-inline-start: 8px;
+.current-card .progress-track {
+  display: flex;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--now-track);
 }
 
-.current-category {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  padding: 4px 9px;
-  border-radius: 20px;
-  background: var(--blue-color);
-  color: var(--black-color);
-  font-size: 11px;
+.current-card .progress-track span {
+  flex: 0 0 auto;
+  background: var(--now-fill);
+  transition: width 1s linear;
 }
 
-/* ===== 시간 절약 ===== */
+.current-card .progress-track .progress-overtime {
+  background: var(--accent);
+}
+
+.current-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--now-sub);
+}
+
+.current-card .empty-message {
+  color: var(--now-sub);
+  text-align: left;
+}
+
+/* ===== 전체 실제 소요 시간 ===== */
 .savings-card {
-  position: relative;
-  background: var(--pink-color);
+  display: flex;
+  flex-direction: column;
+  background: var(--total-bg);
+  color: var(--total-text);
 }
 
-.savings-card h2,
-.savings-card .heading-icon {
-  color: #353534;
+.savings-card .card-label {
+  color: var(--total-sub);
 }
 
-.saving-number {
-  margin-top: 25px;
-  font-size: 32px;
-  font-weight: bold;
-  color: #353534;
-  margin: 12px 0 4px;
+.savings-card .big-number {
+  margin-top: auto;
+  font-size: 56px;
 }
 
 .saving-caption {
+  margin-top: 10px;
   font-size: 12px;
-  color: #353534;
-}
-
-.saving-bars {
-  position: absolute;
-  right: 18px;
-  bottom: 18px;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  height: 68px;
-}
-
-.saving-bars span {
-  width: 13px;
-  min-height: 12px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.4);
+  color: var(--total-sub);
 }
 
 /* ===== 완료한 할 일 ===== */
-.completion-card {
-  background: #DEE5ED;
+.completion-card .big-number {
+  font-size: 48px;
 }
 
-.completion-content {
+.completion-segments {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 26px;
+  gap: 3px;
+  margin-top: 16px;
 }
 
-.completion-ring {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 98px;
-  height: 98px;
-  border-radius: 50%;
-  background: conic-gradient(#566780 var(--completion), #EEE8E2 0);
+.completion-segments i {
+  flex: 1;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--surface-2);
 }
 
-.completion-ring::before {
-  content: "";
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 74px;
-  height: 74px;
-  border-radius: 50%;
-  background: #DEE5ED;
-}
-
-.completion-ring strong {
-  position: relative;
-  font-size: 19px;
+.completion-segments i.on {
+  background: var(--solid-bg);
 }
 
 .completion-legend {
-  font-size: 13px;
-  color: #5E5E5C;
-}
-
-.completion-legend p {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 9px 0;
-}
-
-.completion-legend i {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-}
-
-.legend-completed {
-  background: #566780;
-}
-
-.legend-remaining {
-  background: #CDC4C8;
-}
-
-/* ===== 남은 할 일 ===== */
-#todo-list {
-  max-height: 240px;
-  overflow-y: auto;
-  list-style: none;
-  margin: 0;
-  padding: 0 4px 0 0;
-}
-
-.remaining-count,
-.empty-message,
-.stats-empty {
+  gap: 16px;
   margin-top: 12px;
   font-size: 12px;
-  color: #969aa3;
-  text-align: center;
-  margin: 9px 0 0;
+  color: var(--sub);
 }
 
-.todo-item {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  padding: 8px 0;
-  border: none;
-  border-bottom: 1px solid #EEE8E2;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 5px 10px;
-  min-height: 0;
-  margin: 0;
-}
-
-.todo-item:hover {
-  box-shadow: none;
-}
-
-.todo-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  grid-column: 1;
-  grid-row: 1;
-  min-width: 0;
-}
-
-.todo-header .todo-p {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.todo-category {
-  flex-shrink: 0;
-  padding: 2px 7px;
-  border: 1px solid var(--category-color, #5E5E5C);
-  border-radius: 20px;
-  font-size: 10px;
-}
-
-.todo-time-info {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  grid-column: 1;
-  grid-row: 2;
-}
-
-.time-box {
-  display: flex;
-  gap: 5px;
-  padding: 3px 6px;
-  border-radius: 8px;
-  background: #EEE8E2;
-  font-size: 10px;
-}
-
-.todo-item .buttons {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px;
-  margin-top: 8px;
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  margin: 0;
-}
-
-.todo-item .buttons button {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-  height: 25px;
-  padding: 0 8px;
-  border: none;
-  border-radius: 7px;
-  background: #EEE8E2;
-  font-size: 10px;
-  width: auto;
-  min-height: 0;
-  margin: 0;
-  line-height: 1;
-}
-
-.todo-item .buttons button:hover {
-  background: var(--blue-color);
-}
-
-/* ===== 할 일 목록 정렬 및 탭 ===== */
-.remaining-card .card-heading,
-.list-controls {
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.list-controls {
-  display: flex;
-  align-items: center;
-}
-
-.list-tabs {
-  display: flex;
-  gap: 4px;
-}
-
-.current-content > button,
-.list-controls select,
-.category-stats-controls select,
-.list-tabs button {
-  padding: 4px 10px;
-  border: none;
-  border-radius: 20px;
-  background: #EEE8E2;
-  color: var(--black-color);
-  font-size: 12px;
-}
-
-.list-tabs button[aria-pressed="true"] {
-  background: var(--blue-color);
-  font-weight: bold;
+.completion-legend b {
+  font-weight: 500;
+  color: var(--text);
 }
 
 /* ===== 새 할 일 추가 ===== */
 .add-card {
   display: flex;
-  flex-direction: row;
-  justify-content: center;
   align-items: center;
-  gap: 10px;
-  background: #B5C99A;
-  color: var(--black-color);
+  justify-content: space-between;
+  min-height: 88px;
+  background: var(--add-bg);
+  color: var(--add-text);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
 }
 
-.add-plus {
-  flex: 0 0 32px;
-  height: 32px;
-  border-radius: 10px;
-  background:
-    linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat,
-    linear-gradient(currentColor, currentColor) center / 2px 14px no-repeat,
-    rgba(255, 255, 255, 0.45);
+.add-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--add-icon-bg);
+  color: var(--add-icon-text);
 }
 
-.add-card > span:last-child {
-  display: none;
+/* ===== 할 일 목록 ===== */
+.remaining-card .card-heading h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
 }
 
-/* ===== 반응형: 800px 이하에서는 한 줄씩 ===== */
-@media (max-width: 800px) {
-  .dashboard-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .dashboard-grid > * {
-    grid-column: 1;
-    grid-row: auto;
-    min-height: 0;
-  }
-
-  .add-card {
-    justify-content: flex-start;
-  }
+.remaining-card .card-heading,
+.list-controls {
+  flex-wrap: wrap;
 }
 
-/* 좁은 휴대폰: 할 일 버튼을 아래 줄로 */
-@media (max-width: 500px) {
-  .todo-item .buttons {
-    grid-column: 1;
-    grid-row: 3;
-  }
-}
-
-.current-card .progress-track {
+.list-controls {
   display: flex;
-  height: 8px;
-  margin-top: 8px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #6C6C6A;
+  align-items: center;
+  gap: 8px;
 }
 
-.current-card .progress-track span {
-  flex: 0 0 auto;
-  background: var(--blue-color);
-  transition: width 1s linear;
-}
-
-.current-card .progress-track .progress-overtime {
-  background: #785463;
-}
-
-.current-timer-caption {
-  margin: 6px 0 0;
+.list-controls select,
+.category-stats-controls select {
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--sub);
   font-size: 12px;
 }
-.todo-item.is-selected {
-  background: #DEE5ED;
-  border-color: #CDC4C8;
+
+.list-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
 }
+
+.list-tabs button {
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sub);
+  font-size: 12px;
+}
+
+.list-tabs button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+#todo-list {
+  max-height: 300px;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0 2px 0 0;
+}
+
+.remaining-count,
+.empty-message,
+.stats-empty {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+  text-align: center;
+}
+
+.todo-item {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 8px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.todo-item:first-child {
+  border-top-color: transparent;
+}
+
+/* 지금 하는 일로 고른 줄 */
+.todo-item.is-selected {
+  border-radius: 14px;
+  border-top-color: transparent;
+  background: var(--surface-2);
+}
+
+.todo-item.is-selected + .todo-item {
+  border-top-color: transparent;
+}
+
+.todo-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.todo-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.todo-p {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.todo-p.is-done {
+  text-decoration: line-through;
+  color: var(--faint);
+}
+
+.todo-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.todo-meta em {
+  font-style: normal;
+  color: var(--text);
+}
+
+.todo-meta .over { color: var(--over); }
+.todo-meta .under { color: var(--under); }
 
 .todo-title-button {
   padding: 0;
@@ -469,6 +448,7 @@ footer {
   text-align: left;
 }
 
+/* 제목을 누르면 줄 전체가 눌리게 */
 .todo-title-button::after {
   content: '';
   position: absolute;
@@ -477,7 +457,7 @@ footer {
 }
 
 .todo-title-button:focus-visible::after {
-  outline: 2px solid #566780;
+  outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 
@@ -485,152 +465,121 @@ footer {
 .todo-title-button:focus-visible {
   text-decoration: underline;
 }
-/* ===== 20261213 할 일 상태 표시: 진행 중 / 일시정지 / 시작 전 ===== */
-.state-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: -2px 0 10px;
-}
-
-.state-summary-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #F7F4EE;
-  color: #5E5E5C;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.state-summary-item b {
-  color: #353534;
-}
-
-.state-summary-item i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
-.state-summary-item.running i { background: #6C6C6A; }
-.state-summary-item.paused { color: #785463; }
-.state-summary-item.paused i { background: #C98FA6; }
-.state-summary-item.idle i { border: 1.5px solid currentColor; }
-
-/* 왼쪽 세로선으로 상태 구분 */
-.todo-item.state-running,
-.todo-item.state-paused,
-.todo-item.state-idle {
-  padding-left: 12px;
-}
-
-.todo-item::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 8px;
-  bottom: 8px;
-  width: 4px;
-  border-radius: 4px;
-  background: transparent;
-}
-
-.todo-item.state-running::before { background: #6C6C6A; }
-.todo-item.state-paused::before { background: #C98FA6; }
-
-.state-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.state-chip.running { background: #6C6C6A; color: #fff; }
-.state-chip.paused { background: #F6E9EE; color: #785463; }
-.state-chip.idle { border: 1px dashed #C9C2BA; color: #6E6E6A; }
-
-.state-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--pink-color);
-  animation: state-live 1.2s infinite;
-}
-
-.state-pause-icon {
-  width: 6px;
-  height: 7px;
-  border-left: 2px solid currentColor;
-  border-right: 2px solid currentColor;
-}
-
-.state-idle-icon {
-  width: 6px;
-  height: 6px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-}
-
-@keyframes state-live {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .state-dot { animation: none; }
-}
 
 /* 진행한 만큼 작은 막대 */
 .todo-progress {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  color: #5E5E5C;
-}
-
-.todo-progress b {
-  color: #353534;
+  gap: 8px;
+  min-width: 120px;
+  font-size: 12px;
+  color: var(--sub);
 }
 
 .todo-progress-track {
-  width: 110px;
-  height: 6px;
+  width: 64px;
+  height: 3px;
   overflow: hidden;
   border-radius: 99px;
-  background: #EEE8E2;
+  background: var(--surface-2);
+}
+
+.todo-item.is-selected .todo-progress-track {
+  background: var(--line);
 }
 
 .todo-progress-track i {
   display: block;
   height: 100%;
   border-radius: inherit;
+  background: var(--sub);
 }
 
-.state-running .todo-progress-track i { background: #6C6C6A; }
-.state-paused .todo-progress-track i { background: #C98FA6; }
-
-/* 시작 / 이어서 / 멈춤 버튼 */
-.todo-item .buttons .timer-action {
-  min-width: 58px;
-  font-weight: 700;
+.state-running .todo-progress-track i {
+  background: var(--text);
 }
 
-.todo-item .buttons .timer-action.start { background: var(--blue-color); }
-.todo-item .buttons .timer-action.resume { background: var(--pink-color); }
-.todo-item .buttons .timer-action.pause { background: #6C6C6A; color: #fff; }
-.todo-item .buttons .timer-action.pause:hover { background: #575755; }
-.todo-item.is-selected .buttons .timer-action.start { background: #fff; }
+/* 아이콘 버튼 (시작/멈춤, 완료, 더 보기) */
+.todo-item .buttons {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 
-/* 자동 일시정지 알림 */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sub);
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.icon-btn.primary {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.todo-item.is-selected .icon-btn.primary,
+.state-running .icon-btn.primary {
+  background: var(--solid-bg);
+  color: var(--solid-text);
+}
+
+.icon-btn:focus-visible,
+.btn-ghost:focus-visible,
+.btn-solid:focus-visible,
+.add-card:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* ⋯ 메뉴: 버튼 왼쪽으로 가로로 펼쳐짐 (목록 스크롤에 잘리지 않게) */
+.todo-menu {
+  position: relative;
+}
+
+.todo-menu-list {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 6px);
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  transform: translateY(-50%);
+}
+
+.todo-menu-list button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.todo-menu-list button.danger {
+  color: var(--over);
+}
+
+/* ===== 자동 일시정지 알림 ===== */
 .toast {
   position: fixed;
   left: 50%;
@@ -640,23 +589,23 @@ footer {
   align-items: center;
   gap: 14px;
   max-width: calc(100% - 32px);
-  padding: 12px 14px 12px 18px;
-  border-radius: 999px;
-  background: #353534;
-  color: #fff;
+  padding: 10px 10px 10px 18px;
+  border-radius: 16px;
+  background: var(--solid-bg);
+  color: var(--solid-text);
   font-size: 13px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   transform: translateX(-50%);
   animation: toast-in 0.25s ease-out;
 }
 
 .toast button {
   flex-shrink: 0;
-  padding: 6px 12px;
+  padding: 7px 12px;
   border: 0;
-  border-radius: 999px;
-  background: var(--pink-color);
-  color: #353534;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #1C1516;
   font-size: 12px;
   font-weight: 700;
 }
@@ -667,5 +616,40 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .live-dot,
   .toast { animation: none; }
+}
+
+/* ===== 반응형: 800px 이하에서는 한 줄씩 ===== */
+@media (max-width: 800px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-grid > * {
+    grid-column: 1;
+    grid-row: auto;
+    min-height: 0;
+  }
+
+  .todo-progress {
+    display: none;
+  }
+}
+
+/* 좁은 휴대폰: 버튼을 아래 줄로 */
+@media (max-width: 500px) {
+  .todo-item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .todo-item .buttons {
+    grid-column: 2;
+  }
+
+  .big-number,
+  .current-card .big-number,
+  .savings-card .big-number {
+    font-size: 44px;
+  }
 }

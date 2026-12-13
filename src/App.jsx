@@ -8,6 +8,7 @@ import TimeInputModal from './TimeInputModal';
 import AddTodoModal from './AddTodoModal';
 import CategoryStats from './Categorystats';
 import TimeComparison from './Timecomparison';
+import Icon from './Icon';
 // 경과 시간을 짧게: 1분 미만은 초, 그 이상은 분
 function formatElapsedShort(ms) {
   const seconds = Math.floor(ms / 1000);
@@ -287,14 +288,8 @@ function App() {
   }
   const listLabel = listTab === 'done' ? '완료한' : '남은';
 
-  // 남은 일의 상태별 개수 (목록 위 요약)
-  const stateCounts = remainingTodos.reduce(
-    (counts, todo) => {
-      counts[getTodoState(todo)] += 1;
-      return counts;
-    },
-    { running: 0, paused: 0, idle: 0, done: 0 }
-  );
+  // 목록 탭에 보여줄 개수
+  const doneInFilterCount = filteredTodos.filter((todo) => todo.completed).length;
 
   // 완료된 할 일 중 실제 시간이 기록된 항목의 총 시간을 계산
   const trackedCompletedTodos = completedTodos.filter(
@@ -463,19 +458,43 @@ function App() {
 
       <main className="dashboard">
         <div className="dashboard-grid">
-          {/* 다음 할 일 */}
+          {/* 지금 하는 일 */}
+          {/* 20261213 v3: 큰 타이머 + 아이콘 버튼 + 얇은 진행선 */}
           <section className="dashboard-card current-card">
-            <div className="card-heading">
-              <h2><span className="heading-icon">◷</span> 지금 하는 일</h2>
+            <div className="card-label">
+              <span className="card-label-title">
+                {activeTodo && timer.startedAt !== null && <i className="live-dot" aria-hidden="true" />}
+                지금 하는 일
+              </span>
+              {currentTodo && <span>{currentTodo.category}</span>}
             </div>
             {currentTodo ? (
-              <div className="current-content">
+              <>
                 <p className="current-title">{currentTodo.text}</p>
-                <div className="current-time">
-                  {activeTodo ? clock : `${currentTodo.estimatedTime}분`}
-                  <span>
-                    {activeTodo ? ` 경과 · 예상 ${currentTodo.estimatedTime}분` : ' 예상'}
-                  </span>
+                <div className="current-row">
+                  <div className="big-number">
+                    {activeTodo ? clock : `${currentTodo.estimatedTime}분`}
+                    <small>{activeTodo ? `/ 예상 ${currentTodo.estimatedTime}분` : '예상'}</small>
+                  </div>
+                  <div className="current-actions">
+                    {activeTodo && (
+                      <button type="button" className="btn-ghost" onClick={toggleTimerPause}>
+                        <Icon name={timer.startedAt === null ? 'play' : 'pause'} />
+                        {timer.startedAt === null ? '재개' : '일시정지'}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="btn-solid"
+                      onClick={() => {
+                        if (activeTodo) toggleTodo(currentTodo.id);
+                        else startTimer(currentTodo.id);
+                      }}
+                    >
+                      <Icon name={activeTodo ? 'check' : 'play'} />
+                      {activeTodo ? '완료' : '시작'}
+                    </button>
+                  </div>
                 </div>
                 <div className="progress-track" aria-hidden="true">
                   <span style={{ width: `${plannedPercent}%` }} />
@@ -484,32 +503,19 @@ function App() {
                     style={{width: `${overtimePercent}%`}}
                     />
                 </div>
-
                 {activeTodo && estimatedSeconds > 0 && (
-                  <p className="current-timer-caption">
-                    {overtimeSeconds > 0
-                      ? `예상 시간 ${Math.ceil(overtimeSeconds / 60)}분 초과`
-                      : remainingSeconds === 0
-                        ? '예상 시간 도달'
-                        : `예상 시간까지 ${Math.ceil(remainingSeconds / 60)}분 남음`}
-                  </p>
+                  <div className="current-foot">
+                    <span>
+                      {overtimeSeconds > 0
+                        ? `예상 시간 ${Math.ceil(overtimeSeconds / 60)}분 초과`
+                        : remainingSeconds === 0
+                          ? '예상 시간 도달'
+                          : `예상까지 ${Math.ceil(remainingSeconds / 60)}분 남음`}
+                    </span>
+                    <span>{Math.round((elapsed / estimatedSeconds) * 100)}%</span>
+                  </div>
                 )}
-                {activeTodo && (
-                  <button type="button" onClick={toggleTimerPause}>
-                    {timer.startedAt === null ? '재개' : '일시정지'}
-                  </button>
-                )}
-                <span className="current-category">{currentTodo.category}</span>
-                <button
-                type="button"
-                onClick={() => {
-                  if (activeTodo) toggleTodo(currentTodo.id);
-                  else startTimer(currentTodo.id);
-                }}
-              >
-                {activeTodo ? '완료' : '시작'}
-              </button>
-              </div>
+              </>
             ) : (
               <p className="empty-message">할 일 목록에서 지금 할 일을 골라 주세요.</p>
             )}
@@ -517,10 +523,10 @@ function App() {
 
           {/* 전체 실제 소요 시간 */}
           <section className="dashboard-card savings-card">
-            <div className="card-heading">
-              <h2>전체 실제 소요 시간</h2>
+            <div className="card-label">
+              <span>전체 실제 소요 시간</span>
             </div>
-            <div className="saving-number">{formatMinutes(totalActualMinutes)}</div>
+            <div className="big-number">{formatMinutes(totalActualMinutes)}</div>
             <p className="saving-caption">
               실제 시간이 기록된 완료 할 일 {trackedCompletedTodos.length}개 기준
             </p>
@@ -532,14 +538,14 @@ function App() {
             className="dashboard-card add-card"
             onClick={() => setIsAddModalOpen(true)}
           >
-            <span className="add-plus" aria-hidden="true" />
             <strong>새 할 일 추가</strong>
+            <span className="add-icon" aria-hidden="true"><Icon name="plus" size={20} /></span>
           </button>
 
           {/* 할 일 목록 */}
           <section className="dashboard-card remaining-card">
             <div className="card-heading">
-              <h2>할 일 목록</h2>
+              <h2>할 일</h2>
               <div className="list-controls">
                 <select aria-label="할 일 정렬" value={listSort} onChange={(event) => setListSort(event.target.value)}>
                   <option value="status">진행 상태순</option>
@@ -549,18 +555,11 @@ function App() {
                   <option value="shortest">예상 시간 짧은 순</option>
                 </select>
                 <div className="list-tabs">
-                  <button type="button" aria-pressed={listTab === 'remaining'} onClick={() => setListTab('remaining')}>남은 일</button>
-                  <button type="button" aria-pressed={listTab === 'done'} onClick={() => setListTab('done')}>완료</button>
+                  <button type="button" aria-pressed={listTab === 'remaining'} onClick={() => setListTab('remaining')}>남은 일 {remainingTodos.length}</button>
+                  <button type="button" aria-pressed={listTab === 'done'} onClick={() => setListTab('done')}>완료 {doneInFilterCount}</button>
                 </div>
               </div>
             </div>
-            {listTab === 'remaining' && remainingTodos.length > 0 && (
-              <div className="state-summary" aria-label="할 일 상태">
-                <span className="state-summary-item running"><i aria-hidden="true" />진행 중 <b>{stateCounts.running}</b></span>
-                <span className="state-summary-item paused"><i aria-hidden="true" />일시정지 <b>{stateCounts.paused}</b></span>
-                <span className="state-summary-item idle"><i aria-hidden="true" />시작 전 <b>{stateCounts.idle}</b></span>
-              </div>
-            )}
             {listTodos.length > 0 ? (
               <ul id="todo-list">
                 {listTodos.map((todo) => (
@@ -587,18 +586,21 @@ function App() {
           </section>
 
           {/* 완료 현황 */}
+          {/* 20261213 v3: 원형 그래프 대신 큰 숫자 + 10칸 막대 */}
           <section className="dashboard-card completion-card">
-            <div className="card-heading">
-              <h2><span className="heading-icon">✓</span> 완료한 할 일</h2>
+            <div className="card-label">
+              <span>완료한 할 일</span>
+              <b>{completedTodos.length} / {todos.length}</b>
             </div>
-            <div className="completion-content">
-              <div className="completion-ring" style={{ '--completion': `${completionRate}%` }}>
-                <strong>{completionRate}%</strong>
-              </div>
-              <div className="completion-legend">
-                <p><i className="legend-completed" /> 완료 <strong>{completedTodos.length}개</strong></p>
-                <p><i className="legend-remaining" /> 남은 <strong>{todos.length - completedTodos.length}개</strong></p>
-              </div>
+            <div className="big-number">{completionRate}%</div>
+            <div className="completion-segments" aria-hidden="true">
+              {Array.from({ length: 10 }, (_, index) => (
+                <i key={index} className={index < Math.round(completionRate / 10) ? 'on' : ''} />
+              ))}
+            </div>
+            <div className="completion-legend">
+              <span>완료 <b>{completedTodos.length}</b></span>
+              <span>남은 <b>{todos.length - completedTodos.length}</b></span>
             </div>
           </section>
 
