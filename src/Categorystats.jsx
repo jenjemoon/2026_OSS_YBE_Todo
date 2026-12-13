@@ -13,13 +13,18 @@ function CategoryStats({ todos, categories }) {
       Number.isFinite(Number(todo.actualTime))
     );
 
+    const comparable = categoryTodos.filter((todo) =>
+      Number.isFinite(Number(todo.estimatedTime)) && Number(todo.estimatedTime) > 0
+    );
     return {
       category,
-      totalTime: categoryTodos.reduce(
-        (sum, todo) => sum + Number(todo.actualTime), 0
-      )
+      count: categoryTodos.length,
+      totalTime: categoryTodos.reduce((sum, todo) => sum + Number(todo.actualTime), 0),
+      difference: comparable.length > 0
+        ? comparable.reduce((sum, todo) => sum + Number(todo.actualTime) - Number(todo.estimatedTime), 0)
+        : null,
     };
-  }).filter((stat) => stat.totalTime > 0);
+  }).filter((stat) => stat.count > 0);
 
   categoryStats.sort((first, second) => {
     const alphabetical = first.category.localeCompare(second.category, 'ko');
@@ -56,7 +61,7 @@ function CategoryStats({ todos, categories }) {
       ) : (
         <div className="stats-list">
           {categoryStats.map((stat) => {
-            const percentage = Math.round((stat.totalTime / totalTime) * 100);
+            const percentage = totalTime > 0 ? Math.round((stat.totalTime / totalTime) * 100) : 0;
             const color = categoryColors.get(stat.category);
             const barWidth = (stat.totalTime / maxTime) * 100;
 
@@ -67,6 +72,14 @@ function CategoryStats({ todos, categories }) {
                   <strong>{stat.category}</strong>
                   <span className="stats-time">{stat.totalTime}분</span>
                   <span className="stats-percentage">{percentage}%</span>
+                  {stat.difference !== null && (
+                    <span
+                      className={`stats-difference ${stat.difference > 0 ? 'over' : stat.difference < 0 ? 'under' : ''}`}
+                      aria-label={stat.difference === 0 ? '계획대로' : `${Math.abs(stat.difference)}분 ${stat.difference > 0 ? '초과' : '단축'}`}
+                    >
+                      {stat.difference === 0 ? '계획대로' : `${stat.difference > 0 ? '+' : ''}${stat.difference}분`}
+                    </span>
+                  )}
                 </div>
                 <div className="stats-track">
                   <span

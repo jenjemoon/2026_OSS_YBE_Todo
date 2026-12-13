@@ -1,7 +1,8 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import estimate from './api/estimate.js'
-
+import review from './api/review.js'
+const apiRoutes = {'/api/estimate': estimate, '/api/review':review}
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
@@ -10,7 +11,10 @@ export default defineConfig(({ mode }) => ({
       configureServer(server) {
         const env = loadEnv(mode, process.cwd(), 'GEMINI_')
         server.middlewares.use(async (req, res, next) => {
-          if (req.url?.split('?')[0] !== '/api/estimate') return next()
+          const handler = apiRoutes[req.url?.split('?')[0]]  // 변경
+
+          //if (req.url?.split('?')[0] !== '/api/estimate') return next()
+          if(!handler) return next()
 
           const reply = {
             status(code) {
@@ -41,7 +45,7 @@ export default defineConfig(({ mode }) => ({
             }
           }
 
-          await estimate(req, reply, env)
+          await handler(req, reply, env)
         })
       },
     },
