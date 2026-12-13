@@ -3,32 +3,33 @@ footer {
     overflow: hidden;
 }
 
-/* 두 줄 푸터: 높이는 예전과 같은 100px */
+/* 20261213 v3: 얇은 선 아래 좌우로 나눈 푸터 */
 footer #copyright-text {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: center;
-    gap: 6px;
-    height: 100px;
-    text-align: center;
+    gap: 8px 16px;
+    width: 95%;
+    max-width: 1180px;
+    margin: 8px auto 0;
+    padding: 20px 0 32px;
+    border-top: 1px solid var(--line);
 }
 
 footer #copyright-text p {
     margin: 0;
-}
-
-/* 윗줄: 서비스 한 줄 소개 */
-.footer-tagline {
-    color: var(--text-color, #353534);
-    font-size: 14px;
-    font-weight: 600;
-}
-
-/* 아랫줄: 원본 출처 */
-.footer-credit {
-    color: var(--sub-text-color, #5E5E5C);
     font-size: 12px;
+}
+
+/* 왼쪽: 서비스 한 줄 소개 */
+.footer-tagline {
+    color: var(--sub);
+}
+
+/* 오른쪽: 원본 출처 */
+.footer-credit {
+    color: var(--faint);
 }
 
 .footer-credit a {
@@ -38,5 +39,5 @@ footer #copyright-text p {
 }
 
 .footer-credit a:hover {
-    color: var(--text-color, #353534);
+    color: var(--text);
 }

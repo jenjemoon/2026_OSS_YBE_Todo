@@ -4,30 +4,28 @@
     justify-content: space-between;
     align-items: center;
     grid-area: header;
-    width: 100%;
-    padding: 20px 25px;
+    width: 95%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 0 20px;
     box-sizing: border-box;
     gap: 20px;
 }
 
-/* 왼쪽: 로고와 날짜 */
+/* 왼쪽: 로고와 날짜를 한 줄로 */
 .header-left {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 14px;
 }
 
 /* 로고 */
+/* 20261213 v3: 로고 흰 상자 없애고 글자만 */
 #brand-name {
     margin: 0;
-    padding: 12px 22px;
-    background-color: #ffffff;
-    color: #222222;
-    border-radius: 18px;
-    font-size: 25px;
-    font-weight: 800;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    padding: 0;
+    color: var(--text);
     display: flex;
     align-items: center;
 }
@@ -35,14 +33,14 @@
 /* 로고 그림: 글자 높이와 비슷하게 */
 .brand-logo {
     display: block;
-    height: 30px;
+    height: 26px;
     width: auto;
     overflow: visible;
 }
 
-/* 초침, 콜론, 작은 바늘 색: Queen Pink(#E8CCD7)를 흰 배경에서 잘 보이게 진하게 한 색 */
+/* 초침, 콜론, 작은 바늘 색 */
 .brand-accent {
-    color: #C98FA6;
+    color: var(--accent);
 }
 
 /* 콜론이 시계처럼 깜빡임 */
@@ -77,10 +75,9 @@
 
 /* 날짜: 로고 칸 글자와 왼쪽을 맞춤 */
 .header-date {
-    padding-left: 6px;
-    font-size: 14px;
-    color: #5E5E5C;
-    font-weight: 500;
+    font-size: 13px;
+    color: var(--sub);
+    font-weight: 400;
 }
 
 /* 지금 시각: 숫자 폭을 고정해서 시간이 바뀌어도 흔들리지 않게 */
@@ -105,22 +102,25 @@
     align-items: center;
     justify-content: flex-end;
     margin-inline-start: auto;
-    gap: 12px;
-    padding: 15px 20px;
-    background-color: #ffffff;
-    border-radius: 18px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    gap: 2px;
+    padding: 4px;
+    background-color: var(--surface);
+    border-radius: 14px;
 }
 
 /* 전체 및 카테고리 */
 .stat-item {
-    padding: 9px 13px;
-    border-radius: 12px;
-    background-color: #EEE8E2;
-    color: #5E5E5C;
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 10px;
+    background-color: transparent;
+    color: var(--sub);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
+    cursor: pointer;
 }
 
 .stat-category-dot {
@@ -132,16 +132,17 @@
     vertical-align: middle;
 }
 
-/* 전체 할 일 */
+/* 선택된 칩 */
 .stat-item.total {
-    background-color: #222222;
-    color: #ffffff;
+    background-color: var(--solid-bg);
+    color: var(--solid-text);
+    font-weight: 600;
 }
 
 /* 카테고리 hover */
 .stat-item:not(.total):hover {
-    background-color: #DEE5ED;
-    color: #5E5E5C;
+    background-color: var(--surface-2);
+    color: var(--text);
     transition: 0.2s ease;
 }
 
@@ -151,14 +152,14 @@
     align-items: center;
     gap: 6px;
     flex-shrink: 0;
-    height: 36px;
+    height: 34px;
     padding: 0 12px;
     border: 0;
-    border-radius: 12px;
-    background: #EEE8E2;
-    color: #353534;
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text);
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
 }
 
@@ -169,7 +170,8 @@
 }
 
 .theme-toggle:hover {
-    background: var(--blue-color);
+    background: var(--solid-bg);
+    color: var(--solid-text);
 }
 
 .theme-toggle:focus-visible {
