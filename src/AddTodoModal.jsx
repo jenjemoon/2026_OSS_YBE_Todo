@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { categoryColors } from './categoryColors';
+import {
+  getTaskHistory, HISTORY_ONLY_COUNT, MAX_ESTIMATED_MINUTES, normalizeTaskTitle, resolveTimeEstimate,
+} from './timeEstimate';
 import './AddTodoModal.css';
-
-const MAX_ESTIMATED_MINUTES = 999;
 
 const categories = [...categoryColors.keys()];
 
-function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
+function AddTodoModal({ isOpen, onClose, onAdd, editingTodo, todos }) {
   const isEditing = Boolean(editingTodo);
   const originalCategory = editingTodo?.category;
   const categoryOptions = 
@@ -17,7 +18,8 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
   const titleRef = useRef(null);
   const minutesEditedRef = useRef(false);
   const estimateRequestRef = useRef(null);
-  const [suggestedMinutes, setSuggestedMinutes] = useState(null);
+  const [estimate, setEstimate] = useState(null);
+  const suggestedMinutes = estimate?.estimatedTime ?? null;
   // 마지막으로 자동 요청한 제목 기억하는 변수
   const lastAutoEstimateTitleRef = useRef('');
   const [title, setTitle] = useState('');
@@ -26,10 +28,10 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
   const [titleTouched, setTitleTouched] = useState(false);
 
   const [isEstimating, setIsEstimating] = useState(false);
-  const [estimateReason, setEstimateReason] = useState('');
   const [estimateError, setEstimateError] = useState('');
 
   const cleanTitle = title.trim();
+  const titleKey = normalizeTaskTitle(title);
   const titleValid = cleanTitle.length >= 1 && cleanTitle.length <= 50;
   const time = Number(minutes);
   const timeValid = minutes.trim() !== '' && Number.isInteger(time) && time >= 1 && time <= MAX_ESTIMATED_MINUTES;
@@ -71,9 +73,8 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
     estimateRequestRef.current?.abort();
     estimateRequestRef.current = null;
     setIsEstimating(false);
-    setEstimateReason('');
     setEstimateError('');
-    setSuggestedMinutes(null);
+    setEstimate(null);
   }
 
   const close = () => {
@@ -96,44 +97,18 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
     setMinutes(String(Math.min(MAX_ESTIMATED_MINUTES, Math.max(1, base + amount))));
   };
   
-  // 20261206 gemini api fetch 경빈
-
   const requestEstimate = async () => {
-    if(!titleValid || estimateRequestRef.current) return;
+    if (!titleValid || estimateRequestRef.current) return;
 
-    const controller = new AbortController();
-    estimateRequestRef.current = controller;
-    setIsEstimating(true);
-    setEstimateReason('');
-    setSuggestedMinutes(null);
+    const history = getTaskHistory(todos, titleKey, editingTodo?.id);
+    setEstimate(null);
     setEstimateError('');
 
-    try{
-      const response = await fetch('/api/estimate', {
-        method: 'POST',
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
-        headers: {'Content-Type' : 'application/json'},
-        body : JSON.stringify({task: cleanTitle}),     
-    });
-    if (!response.ok) {
-      const { error, status } = await response.json().catch(() => ({}));
-      if (estimateRequestRef.current === controller) {
-        const detail = status && status !== 503 ? ` (Gemini HTTP ${status})` : '';
-        setEstimateError(error ? `${error}${detail}` : 'AI 예상 시간을 가져오지 못했어요. 시간을 직접 입력해 주세요.');
-      }
-      return;
-    }
-    const { estimatedTime, reason, category: suggestedCategory,
-            subcategory: suggestedSubcategory, subcategories,
-    } = await response.json();
-    if(estimateRequestRef.current !== controller) return;
-     if (!Number.isInteger(estimatedTime) || estimatedTime < 1 || estimatedTime > MAX_ESTIMATED_MINUTES) {
-        setEstimateError(`예상 시간이 1~${MAX_ESTIMATED_MINUTES}분 범위를 벗어났어요. 시간을 직접 입력해 주세요.`);
-        return;
-      }
-      setSuggestedMinutes(estimatedTime);
+    const applyEstimate = (result) => {
+      const { estimatedTime, category: suggestedCategory, subcategory: suggestedSubcategory, subcategories } = result;
+      setEstimate(result);
       if (!minutesEditedRef.current) {
-          setMinutes(String(estimatedTime));
+        setMinutes(String(estimatedTime));
       }
       if (!categoryEditedRef.current && categories.includes(suggestedCategory)) {
         setCategory(suggestedCategory);
@@ -142,18 +117,42 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
       setSubcategorySuggestions(suggestedCategory === '기타'
         ? candidates.filter((value) => typeof value === 'string' && value.trim()).map((value) => value.trim())
         : []);
-    setEstimateReason(typeof reason === 'string' ? reason : '');
-  }catch {
-    if (estimateRequestRef.current !== controller) return;
-    setEstimateError('AI 예상 시간을 가져오지 못했어요. 시간을 직접 입력해주세요.');
+    };
 
-  } finally {
-    if (estimateRequestRef.current === controller) {
-      estimateRequestRef.current = null;
-      setIsEstimating(false);
+    if (history.count >= HISTORY_ONLY_COUNT) {
+      applyEstimate(resolveTimeEstimate(history));
+      return;
     }
-    
-  }
+
+    const controller = new AbortController();
+    estimateRequestRef.current = controller;
+    setIsEstimating(true);
+    let gemini;
+    let errorMessage = 'AI 예상 시간을 가져오지 못했어요. 시간을 직접 입력해 주세요.';
+    try {
+      const response = await fetch('/api/estimate', {
+        method: 'POST',
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task: cleanTitle }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        gemini = data;
+      } else if (typeof data?.error === 'string' && data.error) {
+        const detail = data.status && data.status !== 503 ? ` (Gemini HTTP ${data.status})` : '';
+        errorMessage = `${data.error}${detail}`;
+      }
+    } catch {
+      // 네트워크 오류, 시간 초과, 잘못된 JSON도 같은 대체 경로를 사용한다.
+    }
+    if (estimateRequestRef.current !== controller) return;
+    estimateRequestRef.current = null;
+    setIsEstimating(false);
+
+    const result = resolveTimeEstimate(history, gemini);
+    if (result) applyEstimate(result);
+    else setEstimateError(errorMessage);
   };
 
   const submit = (event) => {
@@ -195,7 +194,7 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
             setTitleTouched(true);
             if (!titleValid || estimateRequestRef.current) return;
 
-            lastAutoEstimateTitleRef.current = cleanTitle;
+            lastAutoEstimateTitleRef.current = titleKey;
             void requestEstimate();
           }
         }}
@@ -207,10 +206,12 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
             ref={titleRef} id="new-todo-text" className="add-todo-modal__title"
             value={title} placeholder="할 일을 입력하세요" maxLength={50}
             onChange={(event) => {
-              clearEstimate();
               const nextTitle = event.target.value;
-              if (nextTitle.trim() !== cleanTitle) {
+              if (normalizeTaskTitle(nextTitle) !== titleKey) {
+                clearEstimate();
                 lastAutoEstimateTitleRef.current = '';
+                if (!minutesEditedRef.current) setMinutes('30');
+                if (!categoryEditedRef.current) setCategory('기타');
                 if (!isEditing) setSubcategory('');
                 setSubcategorySuggestions([]);
               }
@@ -221,12 +222,12 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
               
               if(
                 !titleValid ||
-                (isEditing && cleanTitle === editingTodo.text?.trim()) ||
+                (isEditing && titleKey === normalizeTaskTitle(editingTodo.text)) ||
                 estimateRequestRef.current ||
-                lastAutoEstimateTitleRef.current === cleanTitle
+                lastAutoEstimateTitleRef.current === titleKey
               ) return;
 
-              lastAutoEstimateTitleRef.current = cleanTitle;
+              lastAutoEstimateTitleRef.current = titleKey;
               void requestEstimate();
             } }
             aria-invalid={titleTouched && !titleValid}
@@ -291,7 +292,7 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
 
             {suggestedMinutes !== null && (
               time === suggestedMinutes ? (
-                <p role="status">✦ AI 추천 {suggestedMinutes}분</p>
+                <p role="status">✦ {estimate.source} 추천 {suggestedMinutes}분</p>
               ) : (
                 <button
                   type="button"
@@ -301,13 +302,13 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
                     setMinutes(String(suggestedMinutes));
                   }}
                 >
-                  ✦ AI 추천 {suggestedMinutes}분 적용
+                  ✦ {estimate.source} 추천 {suggestedMinutes}분 적용
                 </button>
               )
             )}
 
-            {estimateReason && (
-              <p className="add-todo-modal__estimate-reason">{estimateReason}</p>
+            {estimate && (
+              <p className="add-todo-modal__estimate-reason">수행 기록 {estimate.count}회 반영 · {estimate.reason}</p>
             )}
 
             {estimateError && <p role="alert">{estimateError}</p>}
@@ -318,7 +319,7 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
                 className="add-todo-modal__estimate-action"
                 onClick={requestEstimate}
               >
-                {estimateError ? '다시 시도' : '✦ AI 추천 받기'}
+                {estimateError ? '다시 시도' : '✦ 예상 시간 추천 받기'}
               </button>
             )}
           </div>
