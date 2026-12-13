@@ -39,8 +39,9 @@ export default async function handler(req, res, env = process.env) {
             - 운동: 신체 활동
             - 기타: 청소, 정리, 건강, 장보기 등 위 분류에 해당하지 않는 일
 
-            기타라면 건강, 장보기, 금융 같은 짧은 소분류를 작성하고,
-            다른 카테고리라면 소분류를 빈 문자열로 반환해줘.
+            기타라면 subcategories에 건강, 장보기, 금융 같은 짧은 소분류 후보를 작성해줘.
+            목적이 분명하면 하나만, 서로 다른 후보가 모두 자연스러우면 최대 세 개까지 추천해줘.
+            의미가 같은 후보를 반복하지 말고, 다른 카테고리라면 빈 배열을 반환해줘.
 
             할 일: ${task.trim()}`,        
               }],
@@ -53,9 +54,9 @@ export default async function handler(req, res, env = process.env) {
                 estimatedTime: { type: 'integer', minimum: 1, maximum: 999 },
                 reason: { type: 'string' },
                 category: { type: 'string', enum: CATEGORIES },
-                subcategory: { type: 'string' },
+                subcategories: { type: 'array', items: { type: 'string' }, maxItems: 3 },
               },
-              required: ['estimatedTime', 'reason', 'category', 'subcategory'],
+              required: ['estimatedTime', 'reason', 'category', 'subcategories'],
             },
           },
         }),
@@ -100,11 +101,17 @@ export default async function handler(req, res, env = process.env) {
     }
 
     const category = CATEGORIES.includes(result.category) ? result.category : '기타';
-    const subcategory = category === '기타' && typeof result.subcategory === 'string'
-      ? result.subcategory.trim().slice(0, 20)
-      : '';
+    const candidates = Array.isArray(result.subcategories) ? result.subcategories : [result.subcategory];
+    const subcategories = category === '기타'
+      ? [...new Set(candidates
+        .filter((value) => typeof value === 'string')
+        .map((value) => value.trim().slice(0, 20))
+        .filter(Boolean))].slice(0, 3)
+      : [];
 
-    return res.status(200).json({ estimatedTime, reason: reason.trim(), category, subcategory });
+    return res.status(200).json({
+      estimatedTime, reason: reason.trim(), category, subcategories, subcategory: subcategories[0] ?? '',
+    });
   } catch (error) {
     if (error.name === 'TimeoutError' || signal.aborted) {
       return res.status(504).json({ error: 'Gemini 응답 시간이 초과되었습니다.' });

@@ -1,8 +1,9 @@
-import React from 'react';
+import { useState } from 'react';
 import './CategoryStats.css';
 import { categoryColors } from './categoryColors';
 
 function CategoryStats({ todos, categories }) {
+  const [sortOrder, setSortOrder] = useState('most');
   // 완료된 할 일의 실제 소요 시간을 카테고리별로 합산합니다.
   const categoryStats = categories.map((category) => {
     const categoryTodos = todos.filter((todo) =>
@@ -20,6 +21,13 @@ function CategoryStats({ todos, categories }) {
     };
   }).filter((stat) => stat.totalTime > 0);
 
+  categoryStats.sort((first, second) => {
+    const alphabetical = first.category.localeCompare(second.category, 'ko');
+    if (sortOrder === 'name') return alphabetical;
+    const difference = first.totalTime - second.totalTime;
+    return (sortOrder === 'least' ? difference : -difference) || alphabetical;
+  });
+
   const totalTime = categoryStats.reduce((sum, stat) => sum + stat.totalTime, 0);
   const maxTime = Math.max(...categoryStats.map((stat) => stat.totalTime), 1);
 
@@ -27,7 +35,20 @@ function CategoryStats({ todos, categories }) {
     <section className="dashboard-card category-stats">
       <div className="card-heading">
         <h2>카테고리별 시간 분석</h2>
-        <span className="category-total">총 {totalTime}분</span>
+        <div className="category-stats-controls">
+          <span className="category-total">총 {totalTime}분</span>
+          {categoryStats.length > 1 && (
+            <select
+              aria-label="카테고리별 시간 정렬"
+              value={sortOrder}
+              onChange={(event) => setSortOrder(event.target.value)}
+            >
+              <option value="most">시간 많은 순</option>
+              <option value="least">시간 적은 순</option>
+              <option value="name">가나다순</option>
+            </select>
+          )}
+        </div>
       </div>
 
       {categoryStats.length === 0 ? (
