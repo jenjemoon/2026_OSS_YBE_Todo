@@ -33,11 +33,12 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
   const titleValid = cleanTitle.length >= 1 && cleanTitle.length <= 50;
   const time = Number(minutes);
   const timeValid = minutes.trim() !== '' && Number.isInteger(time) && time >= 1 && time <= MAX_ESTIMATED_MINUTES;
-  const canSubmit = titleValid && timeValid;
-
   const [subcategory, setSubcategory] = useState('');
-  const [subcategorySuggestion, setSubcategorySuggestion] = useState('');
-  const subcategoryOption = subcategorySuggestion || subcategory;
+  const [subcategorySuggestions, setSubcategorySuggestions] = useState([]);
+  const subcategoryOptions = [...new Set([subcategory, ...subcategorySuggestions].filter(Boolean))];
+  const selectedSubcategory = subcategory || (subcategoryOptions.length === 1 ? subcategoryOptions[0] : '');
+  const needsSubcategory = category === '기타' && subcategoryOptions.length > 1 && !selectedSubcategory;
+  const canSubmit = titleValid && timeValid && !needsSubcategory;
   const categoryEditedRef = useRef(false);
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -50,7 +51,7 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
       setCategory(editingTodo.category || '기타');
       setMinutes(String(editingTodo.estimatedTime ?? 30));
       setSubcategory(editingTodo.subcategory ?? '');
-      setSubcategorySuggestion(editingTodo.subcategory ?? '');
+      setSubcategorySuggestions([]);
       categoryEditedRef.current = true;
       minutesEditedRef.current = true;
     }
@@ -84,7 +85,7 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
     setMinutes('30');
     setTitleTouched(false);
     setSubcategory('');
-    setSubcategorySuggestion('');
+    setSubcategorySuggestions([]);
     categoryEditedRef.current = false;
     onClose();
   };
@@ -123,7 +124,7 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
       return;
     }
     const { estimatedTime, reason, category: suggestedCategory,
-            subcategory: suggestedSubcategory,
+            subcategory: suggestedSubcategory, subcategories,
     } = await response.json();
     if(estimateRequestRef.current !== controller) return;
      if (!Number.isInteger(estimatedTime) || estimatedTime < 1 || estimatedTime > MAX_ESTIMATED_MINUTES) {
@@ -136,9 +137,11 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
       }
       if (!categoryEditedRef.current && categories.includes(suggestedCategory)) {
         setCategory(suggestedCategory);
-        const nextSubcategory = suggestedCategory === '기타' ? suggestedSubcategory?.trim() ?? '' : '';
-        setSubcategorySuggestion(nextSubcategory);
       }
+      const candidates = Array.isArray(subcategories) ? subcategories : [suggestedSubcategory];
+      setSubcategorySuggestions(suggestedCategory === '기타'
+        ? candidates.filter((value) => typeof value === 'string' && value.trim()).map((value) => value.trim())
+        : []);
     setEstimateReason(typeof reason === 'string' ? reason : '');
   }catch {
     if (estimateRequestRef.current !== controller) return;
@@ -157,7 +160,7 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
     event.preventDefault();
     setTitleTouched(true);
     if (!canSubmit) return;
-    onAdd({ text: cleanTitle, category,subcategory:category ==='기타' ? subcategory.trim() : '',
+    onAdd({ text: cleanTitle, category,subcategory:category ==='기타' ? selectedSubcategory : '',
        estimatedTime: time });
     close();
   };
@@ -175,7 +178,29 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
         <button type="button" className="add-todo-modal__close" aria-label="할 일 창 닫기" onClick={close}>×</button>
       </header>
 
-      <form className="add-todo-modal__form" onSubmit={submit} noValidate>
+      <form
+        className="add-todo-modal__form"
+        onSubmit={submit}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' || event.nativeEvent.isComposing || event.keyCode === 229) {
+            return;
+          }
+
+          const field = event.target;
+          if (field.tagName === 'INPUT' && (field.type === 'text' || field.type === 'number')) {
+            event.preventDefault();
+          }
+
+          if (field === titleRef.current && !event.repeat) {
+            setTitleTouched(true);
+            if (!titleValid || estimateRequestRef.current) return;
+
+            lastAutoEstimateTitleRef.current = cleanTitle;
+            void requestEstimate();
+          }
+        }}
+        noValidate
+      >
         <div className="add-todo-modal__field">
           <label htmlFor="new-todo-text">무엇을 할까요?</label>
           <input
@@ -186,10 +211,8 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
               const nextTitle = event.target.value;
               if (nextTitle.trim() !== cleanTitle) {
                 lastAutoEstimateTitleRef.current = '';
-                if (!categoryEditedRef.current) {
-                  setSubcategory('');
-                  setSubcategorySuggestion('');
-                }
+                if (!isEditing) setSubcategory('');
+                setSubcategorySuggestions([]);
               }
               setTitle(nextTitle);
               setTitleTouched(false);
@@ -218,35 +241,32 @@ function AddTodoModal({ isOpen, onClose, onAdd, editingTodo }) {
             {categoryOptions.map((name) => (
               <label key={name} className="add-todo-modal__category" style={{ '--category-color': categoryColors.get(name) }}>
                 <input type="radio" name="new-todo-category" value={name} checked={category === name} 
-                  onChange={() => {categoryEditedRef.current = true;
-                                   setCategory(name);
-                                  if (name !== '기타') {
-                                    setSubcategory('');
-                                    setSubcategorySuggestion('');
-                                  }
-                  }
-                                                                                 
-                }/>
+                  onChange={() => {
+                    categoryEditedRef.current = true;
+                    setCategory(name);
+                  }}
+                />
                 <span><i aria-hidden="true" />{name}</span>
               </label>
             ))}
           </div>
         </fieldset>
-        {category === '기타' && subcategoryOption && (
+        {category === '기타' && subcategoryOptions.length > 0 && (
           <div className="add-todo-modal__subcategory">
-            <span>소분류</span>
-            <button
-              type="button"
-              className="add-todo-modal__subcategory-chip"
-              aria-pressed={subcategory === subcategoryOption}
-              onClick={() => {
-                categoryEditedRef.current = true;
-                setSubcategory(subcategory === subcategoryOption ? '' : subcategoryOption);
-              }}
-            >
-              {subcategoryOption}
-              <span aria-hidden="true">{subcategory === subcategoryOption ? ' ✓' : ' +'}</span>
-            </button>
+            <span>{needsSubcategory ? '소분류를 선택하세요' : '소분류'}</span>
+            {subcategoryOptions.length === 1 ? (
+              <strong className="add-todo-modal__subcategory-value">{selectedSubcategory}</strong>
+            ) : subcategoryOptions.map((option) => (
+              <button
+                key={option}
+                type="button"
+                className="add-todo-modal__subcategory-chip"
+                aria-pressed={selectedSubcategory === option}
+                onClick={() => setSubcategory(option)}
+              >
+                {option}
+              </button>
+            ))}
           </div>
         )}
         <div className="add-todo-modal__field">

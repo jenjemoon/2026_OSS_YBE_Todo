@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import './App.css';
 import Todo from './Todo';
 import { categoryColors } from './categoryColors';
@@ -8,6 +8,12 @@ import TimeInputModal from './TimeInputModal';
 import AddTodoModal from './AddTodoModal';
 import CategoryStats from './Categorystats';
 import TimeComparison from './Timecomparison';
+// 경과 시간을 짧게: 1분 미만은 초, 그 이상은 분
+function formatElapsedShort(ms) {
+  const seconds = Math.floor(ms / 1000);
+  return seconds < 60 ? `${seconds}초` : `${Math.floor(seconds / 60)}분`;
+}
+
 function getElapsedMs(timer, now) {
   if (!timer) return 0;
   if(timer.startedAt === null) return timer.accumulatedMs;
@@ -43,6 +49,22 @@ function loadTodos() {
   }));
 }
 
+// 진행 중이던 타이머 불러오기: 새로고침해도 시간이 이어지도록
+function loadTimer() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("timer"));
+    if (saved && typeof saved.todoId === 'string' && Number.isFinite(saved.accumulatedMs)) {
+      return saved;
+    }
+  } catch {
+    // 깨진 값이면 타이머 없이 시작
+  }
+  return null;
+}
+
+// 할 일 상태 정렬 순서: 진행 중 → 일시정지 → 시작 전
+const STATE_ORDER = { running: 0, paused: 1, idle: 2, done: 3 };
+
 function App() {
   const [todos, setTodos] = useState(loadTodos);
 
@@ -59,11 +81,31 @@ function App() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [listTab, setListTab] = useState('remaining'); // 'remaining' | 'done'
+  const [listSort, setListSort] = useState('status');
   const [selectedTodoId, setSelectedTodoId] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('전체');
   // 백예원 - Todo 수정 모달
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedEditTodo, setSelectedEditTodo] = useState(null);
+
+  // 20261212 타이머 상태 추가 -경빈
+  // 20261213 일시정지한 시간은 할 일의 elapsedMs에 저장 (새로고침해도 남음)
+  const [timer, setTimer] = useState(loadTimer);
+  const [now, setNow] = useState(Date.now);
+  const [focusedTodoId, setFocusedTodoId] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  // 할 일 하나의 지금까지 잰 시간 (진행 중이면 실시간)
+  const getTodoElapsedMs = (todo) =>
+    timer?.todoId === todo.id ? getElapsedMs(timer, now) : (todo.elapsedMs ?? 0);
+
+  // 할 일 상태: 진행 중 / 일시정지 / 시작 전 / 완료
+  const getTodoState = (todo) => {
+    if (todo.completed) return 'done';
+    if (timer?.todoId === todo.id && timer.startedAt !== null) return 'running';
+    if (getTodoElapsedMs(todo) > 0) return 'paused';
+    return 'idle';
+  };
 
   useEffect(() => {
     localStorage.setItem("todos", JSON.stringify(todos));
@@ -89,8 +131,6 @@ function App() {
     //const newList = todos.filter((_, id) => index !== id);
     //setTodos(newList);
        // deleteTodo 안에서는 삭제 대상 todoId 사용
-    pausedTimers.current.delete(todoId);
-
     if (timer?.todoId === todoId) setTimer(null);
     setTodos((prevTodos) =>
       prevTodos.filter((todo) => todo.id !== todoId)
@@ -137,7 +177,11 @@ function App() {
 
     // 타이머 완료 모달에 측정 시간 넘기기.
     // 20261212 경빈
-    const todoTimer = timer?.todoId === todoId ? timer : pausedTimers.current.get(todoId);
+    const todoTimer = timer?.todoId === todoId
+      ? timer
+      : selectedTodo.elapsedMs > 0
+        ? { startedAt: null, accumulatedMs: selectedTodo.elapsedMs }
+        : null;
     const measureMinutes = todoTimer
       ? Math.max(1, Math.ceil(getElapsedMs(todoTimer, Date.now()) / 60_000))
       : null;
@@ -153,11 +197,10 @@ function App() {
     setTodos((prevTodos) =>
       prevTodos.map((todo) =>
         todo.id === selectedTodoId
-          ? { ...todo, completed: true, actualTime }
+          ? { ...todo, completed: true, actualTime, elapsedMs: 0 }
           : todo
       )
     );
-    pausedTimers.current.delete(selectedTodoId);
     if (timer?.todoId === selectedTodoId) setTimer(null);
     setIsModalOpen(false);
     setSelectedTodoId(null);
@@ -220,10 +263,38 @@ function App() {
     : Math.round((completedTodos.length / todos.length) * 100);
 
   // 목록에 보여줄 항목 (선택한 탭 기준)
-  const listTodos = listTab === 'done'
+  const tabTodos = listTab === 'done'
     ? filteredTodos.filter((todo) => todo.completed)
     : remainingTodos;
+  const listTodos = [...tabTodos].reverse();
+
+  if (listSort === 'status') {
+    listTodos.sort((first, second) =>
+      STATE_ORDER[getTodoState(first)] - STATE_ORDER[getTodoState(second)]
+    );
+  } else if (listSort === 'name') {
+    listTodos.sort((first, second) => first.text.localeCompare(second.text, 'ko'));
+  } else if (listSort === 'longest' || listSort === 'shortest') {
+    const direction = listSort === 'shortest' ? 1 : -1;
+    listTodos.sort((first, second) => {
+      const firstTime = Number(first.estimatedTime);
+      const secondTime = Number(second.estimatedTime);
+      const firstValid = Number.isFinite(firstTime) && firstTime > 0;
+      const secondValid = Number.isFinite(secondTime) && secondTime > 0;
+      if (!firstValid || !secondValid) return Number(secondValid) - Number(firstValid);
+      return direction * (firstTime - secondTime);
+    });
+  }
   const listLabel = listTab === 'done' ? '완료한' : '남은';
+
+  // 남은 일의 상태별 개수 (목록 위 요약)
+  const stateCounts = remainingTodos.reduce(
+    (counts, todo) => {
+      counts[getTodoState(todo)] += 1;
+      return counts;
+    },
+    { running: 0, paused: 0, idle: 0, done: 0 }
+  );
 
   // 완료된 할 일 중 실제 시간이 기록된 항목의 총 시간을 계산
   const trackedCompletedTodos = completedTodos.filter(
@@ -241,12 +312,6 @@ function App() {
     return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
   };
 
-  // 20261212 타이머 상태 추가 -경빈
-
-  const [timer, setTimer] = useState(null);
-  const [now, setNow] = useState(Date.now);
-  const [focusedTodoId, setFocusedTodoId] = useState(null);
-  const pausedTimers = useRef(new Map());
   const activeTodo = timer
     ? todos.find((todo) => todo.id === timer.todoId && !todo.completed)
     : null;
@@ -296,53 +361,96 @@ function App() {
     return () => clearInterval(intervalId);
   }, [timer]);
 
-  const startTimer = (todoId) => {
-    if(timer) return;
+  // 타이머를 저장해서 새로고침해도 이어지게
+  useEffect(() => {
+    if (timer) localStorage.setItem("timer", JSON.stringify(timer));
+    else localStorage.removeItem("timer");
+  }, [timer]);
 
-    const startedAt = Date.now();
-    setNow(startedAt);
-    const accumulatedMs = pausedTimers.current.get(todoId)?.accumulatedMs ?? 0;
-    pausedTimers.current.delete(todoId);
-    setFocusedTodoId(todoId);
-    setTimer({ todoId, startedAt, accumulatedMs });
+  // 알림은 4초 뒤 자동으로 닫힘
+  useEffect(() => {
+    if (!toast) return;
+    const timeoutId = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(timeoutId);
+  }, [toast]);
+
+  // 멈춘 할 일의 경과 시간을 할 일 데이터에 저장
+  const saveElapsed = (todoId, elapsedMs) => {
+    setTodos((prevTodos) =>
+      prevTodos.map((todo) =>
+        todo.id === todoId ? { ...todo, elapsedMs } : todo
+      )
+    );
   };
 
+  // 시작 / 이어서: 한 번에 하나만 진행. 다른 일이 진행 중이면 자동 일시정지
+  const startTimer = (todoId) => {
+    if (timer?.todoId === todoId) {
+      if (timer.startedAt === null) toggleTimerPause();
+      return;
+    }
+
+    const startedAt = Date.now();
+    const targetTodo = todos.find((todo) => todo.id === todoId);
+    const targetElapsedMs = targetTodo?.elapsedMs ?? 0;
+
+    if (timer) {
+      const pausedMs = getElapsedMs(timer, startedAt);
+      saveElapsed(timer.todoId, pausedMs);
+
+      const pausedTodo = todos.find((todo) => todo.id === timer.todoId);
+      if (timer.startedAt !== null && pausedTodo && !pausedTodo.completed) {
+        const previousTimer = timer;
+        setToast({
+          message: `${pausedTodo.text} · ${formatElapsedShort(pausedMs)}에서 일시정지했어요`,
+          onUndo: () => {
+            // 실수로 눌렀으면 원래 일을 끊김 없이 다시 진행
+            saveElapsed(todoId, targetElapsedMs);
+            setFocusedTodoId(previousTimer.todoId);
+            setNow(Date.now());
+            setTimer(previousTimer);
+          },
+        });
+      }
+    }
+
+    setNow(startedAt);
+    setFocusedTodoId(todoId);
+    setTimer({ todoId, startedAt, accumulatedMs: targetElapsedMs });
+  };
+
+  // 제목 클릭: 그 일을 "지금 하는 일"로 보기 (진행 중이던 일은 일시정지)
   const focusTodo = (todoId) => {
     if (timer?.todoId === todoId) return;
 
     const timeStamp = Date.now();
 
-    if(timer) {
-      pausedTimers.current.set(timer.todoId, {
-        ...timer,
-        startedAt: null,
-        accumulatedMs: getElapsedMs(timer, timeStamp),
-      });
+    if (timer) {
+      saveElapsed(timer.todoId, getElapsedMs(timer, timeStamp));
     }
 
-    const restoredTimer = pausedTimers.current.get(todoId) ?? null;
-    
+    const targetTodo = todos.find((todo) => todo.id === todoId);
+    const savedMs = targetTodo?.elapsedMs ?? 0;
 
     setFocusedTodoId(todoId);
     setNow(timeStamp);
-    setTimer(restoredTimer);
-  }
+    setTimer(savedMs > 0 ? { todoId, startedAt: null, accumulatedMs: savedMs } : null);
+  };
+
   const toggleTimerPause = () => {
-  if (!timer) return;
+    if (!timer) return;
 
-  const timestamp = Date.now();
-  setNow(timestamp);
+    const timestamp = Date.now();
+    setNow(timestamp);
 
-  if (timer.startedAt === null) {
-    setTimer({ ...timer, startedAt: timestamp });
-  } else {
-    setTimer({
-      ...timer,
-      startedAt: null,
-      accumulatedMs: getElapsedMs(timer, timestamp),
-    });
-  }
-};
+    if (timer.startedAt === null) {
+      setTimer({ ...timer, startedAt: timestamp });
+    } else {
+      const accumulatedMs = getElapsedMs(timer, timestamp);
+      saveElapsed(timer.todoId, accumulatedMs);
+      setTimer({ ...timer, startedAt: null, accumulatedMs });
+    }
+  };
 
 
   return (
@@ -359,7 +467,6 @@ function App() {
           <section className="dashboard-card current-card">
             <div className="card-heading">
               <h2><span className="heading-icon">◷</span> 지금 하는 일</h2>
-              <span className="card-arrow">›</span>
             </div>
             {currentTodo ? (
               <div className="current-content">
@@ -425,7 +532,7 @@ function App() {
             className="dashboard-card add-card"
             onClick={() => setIsAddModalOpen(true)}
           >
-            <span className="add-plus">+</span>
+            <span className="add-plus" aria-hidden="true" />
             <strong>새 할 일 추가</strong>
           </button>
 
@@ -433,11 +540,27 @@ function App() {
           <section className="dashboard-card remaining-card">
             <div className="card-heading">
               <h2>할 일 목록</h2>
-              <div className="list-tabs">
-                <button type="button" aria-pressed={listTab === 'remaining'} onClick={() => setListTab('remaining')}>남은 일</button>
-                <button type="button" aria-pressed={listTab === 'done'} onClick={() => setListTab('done')}>완료</button>
+              <div className="list-controls">
+                <select aria-label="할 일 정렬" value={listSort} onChange={(event) => setListSort(event.target.value)}>
+                  <option value="status">진행 상태순</option>
+                  <option value="newest">최신 추가순</option>
+                  <option value="name">가나다순</option>
+                  <option value="longest">예상 시간 긴 순</option>
+                  <option value="shortest">예상 시간 짧은 순</option>
+                </select>
+                <div className="list-tabs">
+                  <button type="button" aria-pressed={listTab === 'remaining'} onClick={() => setListTab('remaining')}>남은 일</button>
+                  <button type="button" aria-pressed={listTab === 'done'} onClick={() => setListTab('done')}>완료</button>
+                </div>
               </div>
             </div>
+            {listTab === 'remaining' && remainingTodos.length > 0 && (
+              <div className="state-summary" aria-label="할 일 상태">
+                <span className="state-summary-item running"><i aria-hidden="true" />진행 중 <b>{stateCounts.running}</b></span>
+                <span className="state-summary-item paused"><i aria-hidden="true" />일시정지 <b>{stateCounts.paused}</b></span>
+                <span className="state-summary-item idle"><i aria-hidden="true" />시작 전 <b>{stateCounts.idle}</b></span>
+              </div>
+            )}
             {listTodos.length > 0 ? (
               <ul id="todo-list">
                 {listTodos.map((todo) => (
@@ -449,6 +572,10 @@ function App() {
                     onToggle={toggleTodo}
                     onEdit={editTodo}
                     onFocusTodo={focusTodo}
+                    onStart={startTimer}
+                    onPause={toggleTimerPause}
+                    timerState={getTodoState(todo)}
+                    elapsedMs={getTodoElapsedMs(todo)}
                     isSelected={!todo.completed && currentTodo?.id === todo.id}
                   />
                 ))}
@@ -463,7 +590,6 @@ function App() {
           <section className="dashboard-card completion-card">
             <div className="card-heading">
               <h2><span className="heading-icon">✓</span> 완료한 할 일</h2>
-              <span className="card-arrow">›</span>
             </div>
             <div className="completion-content">
               <div className="completion-ring" style={{ '--completion': `${completionRate}%` }}>
@@ -496,6 +622,22 @@ function App() {
           onClose={isEditModalOpen ? closeEditModal : () => setIsAddModalOpen(false)}
           editingTodo={selectedEditTodo}
         />
+
+        {/* 다른 일을 시작해서 자동 일시정지됐을 때 알림 */}
+        {toast && (
+          <div className="toast" role="status" key={toast.message}>
+            <span>{toast.message}</span>
+            <button
+              type="button"
+              onClick={() => {
+                toast.onUndo();
+                setToast(null);
+              }}
+            >
+              되돌리기
+            </button>
+          </div>
+        )}
       </main>
       <Footer />
     </div>

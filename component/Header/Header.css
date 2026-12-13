@@ -28,13 +28,75 @@
     font-size: 25px;
     font-weight: 800;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    display: flex;
+    align-items: center;
 }
 
-/* 날짜 */
+/* 로고 그림: 글자 높이와 비슷하게 */
+.brand-logo {
+    display: block;
+    height: 30px;
+    width: auto;
+    overflow: visible;
+}
+
+/* 초침, 콜론, 작은 바늘 색: Queen Pink(#E8CCD7)를 흰 배경에서 잘 보이게 진하게 한 색 */
+.brand-accent {
+    color: #C98FA6;
+}
+
+/* 콜론이 시계처럼 깜빡임 */
+.brand-colon {
+    animation: brand-colon-blink 1.2s infinite;
+}
+
+@keyframes brand-colon-blink {
+    0%, 55% { opacity: 1; }
+    56%, 100% { opacity: 0.25; }
+}
+
+/* 움직임 줄이기 설정을 켠 사용자는 깜빡이지 않음 */
+@media (prefers-reduced-motion: reduce) {
+    .brand-colon {
+        animation: none;
+    }
+}
+
+/* 화면 읽기 프로그램용 글자 (화면에는 안 보임) */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* 날짜: 로고 칸 글자와 왼쪽을 맞춤 */
 .header-date {
+    padding-left: 6px;
     font-size: 14px;
-    color: #777777;
+    color: #5E5E5C;
     font-weight: 500;
+}
+
+/* 지금 시각: 숫자 폭을 고정해서 시간이 바뀌어도 흔들리지 않게 */
+.header-clock {
+    font-variant-numeric: tabular-nums;
+}
+
+/* 로고처럼 시계 콜론이 깜빡임 */
+.header-clock-colon {
+    animation: brand-colon-blink 1.2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .header-clock-colon {
+        animation: none;
+    }
 }
 
 /* 오른쪽: 카테고리 통계 */
@@ -53,11 +115,20 @@
 .stat-item {
     padding: 9px 13px;
     border-radius: 12px;
-    background-color: #f5f6f2;
-    color: #555555;
+    background-color: #EEE8E2;
+    color: #5E5E5C;
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
+}
+
+.stat-category-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-inline-end: 6px;
+    border-radius: 50%;
+    vertical-align: middle;
 }
 
 /* 전체 할 일 */
@@ -68,8 +139,8 @@
 
 /* 카테고리 hover */
 .stat-item:not(.total):hover {
-    background-color: #e5efd9;
-    color: #526b3d;
+    background-color: #DEE5ED;
+    color: #5E5E5C;
     transition: 0.2s ease;
 }
 

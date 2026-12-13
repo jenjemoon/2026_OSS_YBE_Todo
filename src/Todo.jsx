@@ -5,7 +5,18 @@ import './App.css';
 function Todo({
    id, todo, onToggle, onDelete, onEdit,
    onFocusTodo, isSelected,
+   onStart, onPause, timerState = 'idle', elapsedMs = 0,
  }) {
+
+  // 20261213 진행 상태 표시: 진행 중 / 일시정지 / 시작 전
+  const elapsedMinutes = Math.floor(elapsedMs / 60_000);
+  const elapsedSeconds = Math.floor(elapsedMs / 1000);
+  const elapsedClock = `${String(Math.floor(elapsedSeconds / 60)).padStart(2, '0')}:${String(elapsedSeconds % 60).padStart(2, '0')}`;
+  const estimated = Number(todo.estimatedTime);
+  const progressPercent = estimated > 0
+    ? Math.min(100, (elapsedMs / 60_000 / estimated) * 100)
+    : 0;
+  const showState = !todo.completed;
 
 
   //백예원 - 오차율 수정 
@@ -22,7 +33,7 @@ function Todo({
         'same';
 
   return (
-    <li className={isSelected ? 'todo-item is-selected' : 'todo-item'}>
+    <li className={`todo-item${isSelected ? ' is-selected' : ''}${showState ? ` state-${timerState}` : ''}`}>
 
       {/* Todo 제목 */}
       <div className="todo-header">
@@ -45,6 +56,16 @@ function Todo({
         <span className="todo-category" style={{ '--category-color': categoryColors.get(todo.category) }}>{todo.category === '기타' && todo.subcategory
   ? `기타 · ${todo.subcategory}`
   : todo.category}</span>
+
+        {showState && timerState === 'running' && (
+          <span className="state-chip running"><i className="state-dot" aria-hidden="true" />진행 중 {elapsedClock}</span>
+        )}
+        {showState && timerState === 'paused' && (
+          <span className="state-chip paused"><i className="state-pause-icon" aria-hidden="true" />일시정지 · {elapsedSeconds < 60 ? `${elapsedSeconds}초` : `${elapsedMinutes}분`} 진행</span>
+        )}
+        {showState && timerState === 'idle' && (
+          <span className="state-chip idle"><i className="state-idle-icon" aria-hidden="true" />시작 전</span>
+        )}
       </div>
 
       {/* 백예원 - 시간 비교 코드 */}
@@ -56,6 +77,16 @@ function Todo({
             {todo.estimatedTime}분
           </span>
         </div>
+
+        {/* 지금까지 진행한 만큼 막대로 */}
+        {showState && elapsedMs > 0 && (
+          <span className="todo-progress">
+            <span className="todo-progress-track" aria-hidden="true">
+              <i style={{ width: `${progressPercent}%` }} />
+            </span>
+            <b>{elapsedMinutes}</b> / {todo.estimatedTime}분
+          </span>
+        )}
 
         {todo.actualTime != null && (
           <>
@@ -88,18 +119,28 @@ function Todo({
       </div>
 
       <div className='buttons'>
+        {showState && timerState === 'running' && (
+          <button type='button' className='timer-action pause' onClick={onPause}>
+            Ⅱ 멈춤
+          </button>
+        )}
+        {showState && timerState !== 'running' && (
+          <button type='button' className={`timer-action ${timerState === 'paused' ? 'resume' : 'start'}`} onClick={() => onStart(id)}>
+            {timerState === 'paused' ? '▶ 이어서' : '▶ 시작'}
+          </button>
+        )}
         <button type='button' onClick={() => onToggle(id)}>
-          {todo.completed ? 'Undo' : 'Complete'}
+          {todo.completed ? '완료 취소' : '완료'}
         </button>
 
         <button type='button' onClick={() => onDelete(id)}>
-          Delete
+          삭제
         </button>          {/* //22400330 백예원 */}
         <button
           type="button"
           onClick={() => onEdit(id)}
         >
-          Edit
+          수정
         </button>
       </div>
     </li>
