@@ -101,11 +101,7 @@ footer {
   grid-row: 3;
 }
 
-.category-stats,
-.time-comparison-card {
-  grid-column: span 6;
-  grid-row: 4;
-}
+
 
 /* ===== 지금 하는 일 ===== */
 .current-card {

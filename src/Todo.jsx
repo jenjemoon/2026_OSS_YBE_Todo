@@ -3,6 +3,8 @@ import { categoryColors } from './categoryColors';
 import Icon from './Icon';
 import './App.css';
 
+const todoDateFormat = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'numeric', day: 'numeric' });
+
 // 1분 미만은 초, 그 이상은 분
 function formatElapsed(ms) {
   const seconds = Math.floor(ms / 1000);
@@ -39,6 +41,7 @@ function Todo({
   }, [isMenuOpen]);
 
   const showState = !todo.completed;
+  const dateValue = todo.completed ? todo.completedAt : todo.createdAt;
   const elapsedSeconds = Math.floor(elapsedMs / 1000);
   const elapsedClock = `${String(Math.floor(elapsedSeconds / 60)).padStart(2, '0')}:${String(elapsedSeconds % 60).padStart(2, '0')}`;
   const elapsedMinutes = Math.floor(elapsedMs / 60_000);
@@ -92,7 +95,7 @@ function Todo({
         <span className="todo-meta">
           {todo.completed ? (
             <>
-              완료 · {categoryLabel} · 예상 {todo.estimatedTime}분
+              완료{dateValue && <> <time dateTime={dateValue}>{todoDateFormat.format(new Date(dateValue))}</time></>} · {categoryLabel} · 예상 {todo.estimatedTime}분
               {todo.actualTime != null && (
                 <>
                   {' → 실제 '}{todo.actualTime}분{' '}
@@ -103,7 +106,10 @@ function Todo({
               )}
             </>
           ) : (
-            <>{stateText} · {categoryLabel} · 예상 {todo.estimatedTime}분</>
+            <>
+              {stateText} · {categoryLabel} · 예상 {todo.estimatedTime}분
+              {dateValue && <> · 추가 <time dateTime={dateValue}>{todoDateFormat.format(new Date(dateValue))}</time></>}
+            </>
           )}
         </span>
       </div>

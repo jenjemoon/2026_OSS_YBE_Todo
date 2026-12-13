@@ -6,9 +6,8 @@ import Header from '../component/Header/Header'
 import Footer from '../component/Footer/Footer'
 import TimeInputModal from './TimeInputModal';
 import AddTodoModal from './AddTodoModal';
-import CategoryStats from './Categorystats';
-import TimeComparison from './Timecomparison';
 import Icon from './Icon';
+import WeeklyReview from './WeeklyReview';
 // 경과 시간을 짧게: 1분 미만은 초, 그 이상은 분
 function formatElapsedShort(ms) {
   const seconds = Math.floor(ms / 1000);
@@ -20,6 +19,12 @@ function getElapsedMs(timer, now) {
   if(timer.startedAt === null) return timer.accumulatedMs;
 
   return timer.accumulatedMs + Math.max(0, now - timer.startedAt);
+}
+
+function normalizeTodoDate(value) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
 // 저장된 할 일 불러오기: 데이터가 깨져 있어도 화면은 정상으로 열리도록 검사
@@ -43,10 +48,14 @@ function loadTodos() {
     localStorage.setItem("todos-backup", savedTodos);
   }
 
-  return validTodos.map((todo) => ({
+  return validTodos.map(({ completeAt, ...todo }) => ({
     ...todo,
     id: todo.id ?? crypto.randomUUID(),
     category: todo.category === '일반' ? '기타' : todo.category,
+    createdAt: normalizeTodoDate(todo.createdAt),
+    completedAt: todo.completed
+      ? normalizeTodoDate(todo.completedAt) ?? normalizeTodoDate(completeAt)
+      : null,
   }));
 }
 
@@ -120,7 +129,9 @@ function App() {
       ...todo,
       id: crypto.randomUUID(),
       completed: false,
-      actualTime: null
+      actualTime: null,
+      createdAt: new Date().toISOString(),
+      completedAt: null,
     };
     setTodos((prevTodos) => [...prevTodos, newTodo]);
   };
@@ -166,7 +177,7 @@ function App() {
         prevTodos.map((todo) =>
           todo.id === todoId
             ? {
-              ...todo, completed: false, actualTime: null
+              ...todo, completed: false, actualTime: null, completedAt: null
             }
             : todo
         )
@@ -195,10 +206,11 @@ function App() {
   // 20261204 실제 시간 입력 후 완료 처리 바꿈
 
   const completeTodo = (actualTime) => {
+    const completedAt = new Date().toISOString();
     setTodos((prevTodos) =>
       prevTodos.map((todo) =>
         todo.id === selectedTodoId
-          ? { ...todo, completed: true, actualTime, elapsedMs: 0 }
+          ? { ...todo, completed: true, actualTime, elapsedMs: 0, completedAt }
           : todo
       )
     );
@@ -604,11 +616,7 @@ function App() {
             </div>
           </section>
 
-          {/* 카테고리별 시간 분석 */}
-          <CategoryStats todos={todos} categories={categories} />
-
-          {/* 예상 시간과 실제 시간 비교 */}
-          <TimeComparison todos={todos} />
+          <WeeklyReview todos={todos} categories={categories} />
         </div>
 
         <TimeInputModal
